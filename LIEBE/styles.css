@@ -2145,7 +2145,7 @@ html[data-envelope-state="opened"] .letter-journey {
 .lightbox__media img {
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
 }
 
 .lightbox__meta {
@@ -3036,9 +3036,12 @@ html[data-envelope-state="opened"] .letter-journey {
 }
 
 .month-photo__img {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
+  object-position: center 22%;
   display: block;
 }
 

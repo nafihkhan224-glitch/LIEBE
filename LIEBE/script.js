@@ -398,7 +398,7 @@
       const fallbackLabel = item.placeholder || item.filename || "[PHOTO]";
       if (item.src && item.src.trim()) {
         const img = document.createElement("img");
-        img.src = item.src.trim();
+        img.src = item.src.trim().replace(/ /g, "%20");
         img.alt = item.alt || item.caption || item.label || "Memory photograph";
         const onFail = () => {
           media.innerHTML = "";
@@ -406,7 +406,6 @@
         };
         img.addEventListener("error", onFail);
         media.appendChild(img);
-        if (img.complete && img.naturalWidth === 0) onFail();
       } else {
         media.appendChild(createPlaceholderElement(fallbackLabel));
       }
@@ -1853,13 +1852,12 @@
       if (photo.src && photo.src.trim()) {
         const img = document.createElement("img");
         img.className = "month-photo__img";
-        img.src = photo.src.trim();
+        img.src = photo.src.trim().replace(/ /g, "%20");
         img.alt = photo.alt || photo.label || "2026 memory photograph";
         img.loading = "lazy";
         img.addEventListener("load", syncViewportHeight);
         img.addEventListener("error", addPlaceholder);
         frame.appendChild(img);
-        if (img.complete && img.naturalWidth === 0) addPlaceholder();
       } else {
         addPlaceholder();
       }
@@ -2141,7 +2139,13 @@
     function updateControls(scrollIntoBook) {
       const pages = track.children;
       for (let i = 0; i < pages.length; i++) {
-        pages[i].classList.toggle("is-active", i === currentIndex);
+        const active = i === currentIndex;
+        pages[i].classList.toggle("is-active", active);
+        if (active) {
+          pages[i].querySelectorAll("img.month-photo__img").forEach((im) => {
+            im.loading = "eager";
+          });
+        }
       }
       track.style.transform = "translate3d(" + (-currentIndex * 100) + "%, 0, 0)";
 
