@@ -1,13 +1,14 @@
-Drop your personal memory photos into this folder!
+Drop your personal photographs into this folder!
 
-Recommended filenames (you can use any .jpg, .jpeg, .png, or .webp):
-  - memory-1.jpg
-  - memory-2.jpg
-  - memory-3.jpg
-  - memory-4.jpg
-  - favourite.jpg
+2026 Monthly Scrapbook slots (update `src` inside `scrapbook2026.months` in config.js):
+  - jan.jpg, feb.jpg, mar.jpg, apr.jpg, may-story.jpg, jun.jpg,
+    jul.jpg, aug.jpg, sep-1.jpg, sep-2.jpg, oct-mall.jpg,
+    nov-flower.jpg, dec-1.jpg, dec-2.jpg
+
+2027 Love Letter Polaroid Gallery slots (update `src` inside `memories.items` in config.js):
+  - memory-1.jpg, memory-2.jpg, memory-3.jpg, memory-4.jpg, favourite.jpg
 
 Tips for best appearance and fast mobile loading:
   - Keep photos under ~800 KB each (1200–1600 px on the longest side is plenty).
-  - Portrait or 4:5 / square photos sit beautifully inside the Polaroid frames.
-  - Update each photo's `src` field inside `config.js` (at the root folder).
+  - Portrait or 4:5 / square photos sit beautifully inside the Polaroid and scrapbook frames.
+  - Leave any `src` as "" to keep the clean, labelled empty photo frame until you're ready.

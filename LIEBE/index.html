@@ -13,9 +13,9 @@
     />
     <meta
       name="description"
-      content="A Letter for Our 2027 — a personal New Year's love letter waiting to open at midnight."
+      content="Our Story, Still Unfolding — every little memory brought us here. Every tomorrow holds another chapter."
     />
-    <title>A Letter for Our 2027</title>
+    <title>Our Story, Still Unfolding ♡</title>
 
     <!-- Elegant Romantic Typography -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -217,8 +217,12 @@
         </div>
 
         <h1 class="midnight-gate__heading" id="countdown-heading">
-          Something special is waiting for you...
+          Our Story, Still Unfolding ♡
         </h1>
+
+        <p class="midnight-gate__subtitle" id="countdown-subtitle">
+          Every little memory brought us here. Every tomorrow holds another chapter.
+        </p>
 
         <p class="midnight-gate__unlocking" id="countdown-unlocking" aria-live="polite"></p>
 
@@ -266,7 +270,182 @@
          ==================================================================== -->
     <main id="main-experience" class="main-experience">
       <!-- ------------------------------------------------------------------
-           2. THE MAIN ENVELOPE EXPERIENCE
+           1. INTRO — OUR STORY, STILL UNFOLDING
+           ------------------------------------------------------------------ -->
+      <section
+        id="intro"
+        class="story-intro"
+        aria-labelledby="intro-title"
+      >
+        <img
+          src="assets/floral-corner.jpg"
+          alt=""
+          class="stage-floral stage-floral--tl"
+          aria-hidden="true"
+        />
+        <img
+          src="assets/floral-corner.jpg"
+          alt=""
+          class="stage-floral stage-floral--br"
+          aria-hidden="true"
+        />
+
+        <div class="story-intro__inner">
+          <p class="story-intro__eyebrow" id="intro-eyebrow">
+            For someone unforgettable
+          </p>
+
+          <h1 class="story-intro__title" id="intro-title">
+            Our Story, Still Unfolding ♡
+          </h1>
+
+          <p class="story-intro__subtitle" id="intro-subtitle">
+            Every little memory brought us here. Every tomorrow holds another chapter.
+          </p>
+
+          <div class="story-intro__sprig" aria-hidden="true">
+            <img src="assets/floral-sprig.jpg" alt="" loading="lazy" />
+          </div>
+
+          <a href="#scrapbook-2026" class="btn-primary story-intro__cta" id="intro-cta">
+            Open our 2026 scrapbook →
+          </a>
+
+          <!-- 2. MIDNIGHT COUNTDOWN milestone ribbon (unlocked state) -->
+          <div class="midnight-milestone" id="midnight-milestone">
+            <span class="midnight-milestone__dot" aria-hidden="true">✦</span>
+            <p class="midnight-milestone__text" id="midnight-milestone-text">
+              A new year has begun · January 1, 2027 (IST) — every chapter of our year is waiting below.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ------------------------------------------------------------------
+           3. 2026 SCRAPBOOK (12 Months + Final Page)
+           ------------------------------------------------------------------ -->
+      <section
+        id="scrapbook-2026"
+        class="scrapbook26-section"
+        aria-labelledby="scrapbook26-heading"
+      >
+        <div class="section-header reveal-on-scroll">
+          <p class="section-eyebrow" id="scrapbook26-eyebrow">2026 Memory Book</p>
+          <h2 class="section-heading" id="scrapbook26-heading">
+            Our Little Story – 2026 ♡
+          </h2>
+          <p class="scrapbook26__subtitle" id="scrapbook26-subtitle">
+            12 months. Countless little moments. One beautiful story.
+          </p>
+          <div class="section-ornament" aria-hidden="true">
+            <span></span><i>♡</i><span></span>
+          </div>
+        </div>
+
+        <!-- Month navigation pills + progress bar -->
+        <div class="scrapbook-nav-wrap reveal-on-scroll">
+          <div
+            class="scrapbook-pills"
+            id="scrapbook-pills"
+            role="tablist"
+            aria-label="Choose a month from 2026"
+          >
+            <!-- Populated cleanly from config.js -->
+          </div>
+
+          <div class="scrapbook-progress-row">
+            <span class="scrapbook-progress__label" id="scrapbook-progress-label">
+              January 2026
+            </span>
+            <div class="scrapbook-progress__track" aria-hidden="true">
+              <div class="scrapbook-progress__fill" id="scrapbook-progress-fill"></div>
+            </div>
+            <span class="scrapbook-progress__counter" id="scrapbook-counter">
+              01 / 13
+            </span>
+          </div>
+        </div>
+
+        <!-- Interactive sliding memory book -->
+        <div class="scrapbook-book reveal-on-scroll" id="scrapbook-book">
+          <button
+            type="button"
+            class="scrapbook-arrow scrapbook-arrow--prev"
+            id="scrapbook-prev"
+            aria-label="Previous month"
+          >
+            ‹
+          </button>
+
+          <div
+            class="scrapbook-viewport"
+            id="scrapbook-viewport"
+            tabindex="0"
+            aria-roledescription="carousel"
+            aria-label="2026 monthly memory scrapbook"
+          >
+            <div class="scrapbook-track" id="scrapbook-track">
+              <!-- 12 monthly pages + Final Scrapbook Page populated from config.js -->
+            </div>
+          </div>
+
+          <button
+            type="button"
+            class="scrapbook-arrow scrapbook-arrow--next"
+            id="scrapbook-next"
+            aria-label="Next month"
+          >
+            ›
+          </button>
+        </div>
+
+        <p class="scrapbook-hint">
+          Swipe left or right to turn the page · Tap any note for a tiny heart ♡
+        </p>
+      </section>
+
+      <div class="botanical-divider reveal-on-scroll" aria-hidden="true">
+        <img src="assets/floral-sprig.jpg" alt="" loading="lazy" />
+      </div>
+
+      <!-- ------------------------------------------------------------------
+           4. RELATIONSHIP REMINDERS
+           ------------------------------------------------------------------ -->
+      <section
+        id="reminders"
+        class="reminders-section"
+        aria-labelledby="reminders-heading"
+      >
+        <div class="section-header reveal-on-scroll">
+          <p class="section-eyebrow" id="reminders-eyebrow">Reflections for Us</p>
+          <h2 class="section-heading" id="reminders-heading">
+            Little Things I Hope We Never Forget ♡
+          </h2>
+          <div class="section-ornament" aria-hidden="true">
+            <span></span><i>♡</i><span></span>
+          </div>
+        </div>
+
+        <div class="reminders-grid" id="reminders-grid">
+          <!-- 6 delicate handwritten-note cards populated from config.js -->
+        </div>
+
+        <div class="reminders-transition reveal-on-scroll">
+          <p class="reminders-transition__text" id="reminders-transition-text">
+            2026 gave us memories. Now, let's open another chapter...
+          </p>
+          <button
+            type="button"
+            class="btn-primary reminders-transition__btn"
+            id="read-letter-btn"
+          >
+            Read My 2027 Letter ♡
+          </button>
+        </div>
+      </section>
+
+      <!-- ------------------------------------------------------------------
+           5. EXISTING 2027 LOVE LETTER & ENVELOPE EXPERIENCE (PRESERVED)
            ------------------------------------------------------------------ -->
       <section
         id="envelope-stage"
@@ -292,9 +471,9 @@
             A Letter for Our 2027
           </p>
 
-          <h1 class="envelope-stage__heading" id="envelope-heading">
+          <h2 class="envelope-stage__heading" id="envelope-heading">
             To someone who made my 2026 more beautiful...
-          </h1>
+          </h2>
 
           <p class="envelope-stage__subtext" id="envelope-subtext">
             There's something I've wanted to tell you as we begin another year together.
@@ -713,7 +892,7 @@
               </span>
             </div>
 
-            <a href="#envelope-stage" class="ending-section__top-link" id="back-to-top-link">
+            <a href="#intro" class="ending-section__top-link" id="back-to-top-link">
               Read from the beginning
             </a>
           </div>

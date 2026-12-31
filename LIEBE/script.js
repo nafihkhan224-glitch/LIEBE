@@ -132,6 +132,15 @@
   function hydrateContent() {
     if (cfg.siteTitle) document.title = cfg.siteTitle;
 
+    // Intro & Midnight milestone
+    if (cfg.intro) {
+      setText("intro-eyebrow", cfg.intro.eyebrow);
+      setText("intro-cta", cfg.intro.ctaLabel);
+      setText("midnight-milestone-text", cfg.intro.midnightReachedLabel);
+    }
+    setText("intro-title", cfg.siteTitle);
+    setText("intro-subtitle", cfg.subtitle);
+
     // Countdown
     if (cfg.countdown) {
       setText("countdown-eyebrow", cfg.countdown.eyebrow);
@@ -139,6 +148,7 @@
       setText("countdown-subtext", cfg.countdown.subtext);
       setText("countdown-unlocking", cfg.countdown.unlockingMessage);
     }
+    setText("countdown-subtitle", cfg.subtitle);
     setText("countdown-date", cfg.unlockLabel || "January 1, 2027 · 12:00 AM IST");
 
     // Envelope
@@ -647,6 +657,9 @@
         }
         updateSurfaceThemes();
         refreshScrollObserver();
+        if (typeof window.__syncScrapbookHeight === "function") {
+          setTimeout(window.__syncScrapbookHeight, 80);
+        }
       }, waitBeforeFade);
 
       setTimeout(() => {
@@ -788,9 +801,9 @@
     if (backToTop) {
       backToTop.addEventListener("click", (e) => {
         e.preventDefault();
-        const stage = $("envelope-stage");
-        if (stage) {
-          stage.scrollIntoView({
+        const intro = $("intro") || $("envelope-stage");
+        if (intro) {
+          intro.scrollIntoView({
             behavior: prefersReducedMotion ? "auto" : "smooth",
           });
         }
@@ -1304,9 +1317,716 @@
   }
 
   /* ------------------------------------------------------------------------
+     9b. Tiny Heart Burst Helper (reused for sticky notes & reminder cards)
+     ------------------------------------------------------------------------ */
+  function spawnNoteHearts(x, y, count) {
+    const layer = $("cursor-particles");
+    if (!layer || prefersReducedMotion) return;
+    const colors = ["#C98291", "#702D43", "#E9B6C1", "#D9A0AC", "#B49BC9"];
+    const total = count || 5;
+    for (let i = 0; i < total; i++) {
+      setTimeout(() => {
+        const el = document.createElement("span");
+        const isSparkle = i === total - 1;
+        const size = isSparkle ? 10 : 9 + Math.random() * 8;
+        el.className = "cursor-particle";
+        el.style.width = size + "px";
+        el.style.height = size + "px";
+        el.style.color = colors[i % colors.length];
+        el.style.setProperty("--p-x", (x + (Math.random() - 0.5) * 34) + "px");
+        el.style.setProperty("--p-y", (y + (Math.random() - 0.5) * 14) + "px");
+        el.style.setProperty("--p-drift", ((Math.random() - 0.5) * 58).toFixed(1) + "px");
+        el.style.setProperty("--p-rise", (52 + Math.random() * 38).toFixed(1) + "px");
+        el.style.setProperty("--p-rot", ((Math.random() - 0.5) * 30).toFixed(1) + "deg");
+        el.style.setProperty("--p-spin", ((Math.random() - 0.5) * 40).toFixed(1) + "deg");
+        el.style.setProperty("--p-dur", (1.05 + Math.random() * 0.4).toFixed(2) + "s");
+        el.style.setProperty("--p-opacity", "0.9");
+        el.innerHTML =
+          '<svg viewBox="0 0 24 24" fill="currentColor"><path d="' +
+          (isSparkle ? SPARKLE_PATH : HEART_PATH) +
+          '"/></svg>';
+        layer.appendChild(el);
+        el.addEventListener("animationend", () => el.remove(), { once: true });
+      }, i * 55);
+    }
+  }
+
+  function attachHeartBurst(el) {
+    el.addEventListener("click", (e) => {
+      const rect = el.getBoundingClientRect();
+      const x = e.clientX || rect.left + rect.width / 2;
+      const y = e.clientY || rect.top + rect.height / 2;
+      spawnNoteHearts(x, y, 5);
+    });
+  }
+
+  /* ------------------------------------------------------------------------
+     9c. Hand-Crafted Inline SVG Stickers for Each Month of 2026
+         (Zero fake couple photos or stock imagery)
+     ------------------------------------------------------------------------ */
+  function getMonthSticker(theme) {
+    const map = {
+      january: {
+        caption: "Exam prep & tiny flowers",
+        svg: '<svg viewBox="0 0 220 110" fill="none" stroke="#8B7468" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round">' +
+          '<rect x="26" y="18" width="60" height="74" rx="5" fill="#FFF8F0"/>' +
+          '<line x1="36" y1="34" x2="76" y2="34" stroke="#C98291"/><line x1="36" y1="46" x2="72" y2="46"/><line x1="36" y1="58" x2="68" y2="58"/><line x1="36" y1="70" x2="62" y2="70"/>' +
+          '<circle cx="132" cy="42" r="9" fill="#F5D6DC"/><path d="M117 82c0-11 7-19 15-19s15 8 15 19" fill="#FDEBF0"/>' +
+          '<circle cx="164" cy="42" r="9" fill="#FEF5D8"/><path d="M149 82c0-11 7-19 15-19s15 8 15 19" fill="#FFF6E6"/>' +
+          '<path d="M148 30c-2-5 2-9 5-4 3-5 7-1 5 4-2 4-5 6-5 6s-3-2-5-6Z" fill="#C98291" stroke="none"/>' +
+          '<circle cx="102" cy="80" r="4" fill="#F5D6DC" stroke="none"/><circle cx="195" cy="30" r="3.5" fill="#E4D7F0" stroke="none"/>' +
+          '<path d="M95 28q4-8 8 0" stroke="#99AA8C"/>' +
+          '</svg>',
+      },
+      february: {
+        caption: "One little message",
+        svg: '<svg viewBox="0 0 220 110" fill="none" stroke="#8B7468" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round">' +
+          '<rect x="44" y="14" width="48" height="82" rx="9" fill="#FFFDF9"/>' +
+          '<line x1="62" y1="22" x2="74" y2="22" stroke-width="1.2"/><circle cx="68" cy="87" r="2.2" fill="#C98291" stroke="none"/>' +
+          '<rect x="52" y="34" width="26" height="12" rx="5" fill="#F5D6DC" stroke="none"/>' +
+          '<rect x="58" y="52" width="26" height="12" rx="5" fill="#F2ECF8" stroke="none"/>' +
+          '<rect x="112" y="24" width="76" height="26" rx="10" fill="#FDEBF0"/>' +
+          '<line x1="126" y1="37" x2="174" y2="37" stroke="#C98291"/>' +
+          '<rect x="122" y="58" width="66" height="24" rx="10" fill="#F2ECF8"/>' +
+          '<line x1="136" y1="70" x2="172" y2="70" stroke="#9A84B4"/>' +
+          '<path d="M104 42c-2-5 2-9 5-4 3-5 7-1 5 4-2 4-5 6-5 6s-3-2-5-6Z" fill="#702D43" stroke="none"/>' +
+          '</svg>',
+      },
+      march: {
+        caption: "Vocab cards, calls & trains",
+        svg: '<svg viewBox="0 0 220 110" fill="none" stroke="#8B7468" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">' +
+          '<rect x="18" y="20" width="64" height="42" rx="5" fill="#FEF5D8" transform="rotate(-5 50 41)"/>' +
+          '<text x="50" y="42" text-anchor="middle" fill="#702D43" stroke="none" font-family="Cormorant Garamond, Georgia, serif" font-size="11" font-style="italic">Hallo</text>' +
+          '<text x="50" y="54" text-anchor="middle" fill="#8B7468" stroke="none" font-family="Lora, Georgia, serif" font-size="8">Deutsch ♡</text>' +
+          '<rect x="96" y="18" width="66" height="32" rx="4" fill="#FDEBF0"/>' +
+          '<line x1="112" y1="18" x2="112" y2="50" stroke-dasharray="2 3"/><text x="136" y="38" text-anchor="middle" fill="#702D43" stroke="none" font-family="Cormorant Garamond, Georgia, serif" font-size="9" letter-spacing="1">TRAIN</text>' +
+          '<path d="M40 88a18 18 0 0 1 36 0" stroke="#702D43" stroke-width="2"/><rect x="34" y="76" width="9" height="16" rx="4" fill="#F5D6DC"/><rect x="73" y="76" width="9" height="16" rx="4" fill="#F5D6DC"/>' +
+          '<path d="M126 78c4-14 38-14 42 0" stroke="#9A84B4" stroke-width="2.2"/><rect x="122" y="76" width="12" height="9" rx="3" fill="#F2ECF8"/><rect x="160" y="76" width="12" height="9" rx="3" fill="#F2ECF8"/>' +
+          '<circle cx="192" cy="36" r="6" fill="#F5D6DC" stroke="none"/><circle cx="192" cy="36" r="2.2" fill="#FFF8F0" stroke="none"/>' +
+          '</svg>',
+      },
+      april: {
+        caption: "April 18 & April 20",
+        svg: '<svg viewBox="0 0 220 110" fill="none" stroke="#8B7468" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">' +
+          '<rect x="24" y="20" width="76" height="70" rx="6" fill="#FFFDF9"/>' +
+          '<rect x="24" y="20" width="76" height="20" rx="6" fill="#F5D6DC" stroke="none"/>' +
+          '<text x="62" y="34" text-anchor="middle" fill="#702D43" stroke="none" font-family="Cormorant Garamond, Georgia, serif" font-size="10" letter-spacing="1.5">APRIL</text>' +
+          '<circle cx="46" cy="64" r="11" fill="#FEF5D8"/><text x="46" y="68" text-anchor="middle" fill="#702D43" stroke="none" font-family="Cormorant Garamond, Georgia, serif" font-size="11">18</text>' +
+          '<circle cx="78" cy="64" r="11" fill="#FDEBF0"/><text x="78" y="68" text-anchor="middle" fill="#702D43" stroke="none" font-family="Cormorant Garamond, Georgia, serif" font-size="11">20</text>' +
+          '<rect x="122" y="24" width="66" height="66" rx="5" fill="#FFF6E6"/>' +
+          '<line x1="134" y1="24" x2="134" y2="90" stroke="#C98291" stroke-dasharray="3 3"/>' +
+          '<line x1="142" y1="42" x2="178" y2="42"/><line x1="142" y1="54" x2="174" y2="54"/><line x1="142" y1="66" x2="168" y2="66"/>' +
+          '<path d="M168 78c-2-4 2-7 4-3 2-4 6-1 4 3-1 3-4 5-4 5s-3-2-4-5Z" fill="#C98291" stroke="none"/>' +
+          '</svg>',
+      },
+      may: {
+        caption: "Eid lanterns & saved story",
+        svg: '<svg viewBox="0 0 220 110" fill="none" stroke="#8B7468" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">' +
+          '<path d="M84 26a26 26 0 1 0 12 48 20 20 0 1 1-12-48Z" fill="#FEF5D8" stroke="#D8B56C"/>' +
+          '<line x1="138" y1="12" x2="138" y2="30"/><path d="M128 38l10-8 10 8-2 24h-16l-2-24Z" fill="#FDEBF0"/><circle cx="138" cy="48" r="3" fill="#E4BE9E" stroke="none"/>' +
+          '<line x1="174" y1="10" x2="174" y2="24"/><path d="M165 31l9-7 9 7-2 20h-14l-2-20Z" fill="#F2ECF8"/><circle cx="174" cy="40" r="2.6" fill="#E4BE9E" stroke="none"/>' +
+          '<path d="M114 26l2 5 5 2-5 2-2 5-2-5-5-2 5-2 2-5Z" fill="#C98291" stroke="none"/>' +
+          '<path d="M56 30l1.4 3.6 3.6 1.4-3.6 1.4-1.4 3.6-1.4-3.6-3.6-1.4 3.6-1.4 1.4-3.6Z" fill="#D8B56C" stroke="none"/>' +
+          '<rect x="122" y="70" width="66" height="22" rx="6" fill="#FFFDF9"/>' +
+          '<text x="155" y="85" text-anchor="middle" fill="#702D43" stroke="none" font-family="Cormorant Garamond, Georgia, serif" font-size="9" font-style="italic">Eid Mubarak</text>' +
+          '</svg>',
+      },
+      june: {
+        caption: "Books, suitcase & new skies",
+        svg: '<svg viewBox="0 0 220 110" fill="none" stroke="#8B7468" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">' +
+          '<rect x="26" y="42" width="62" height="16" rx="3" fill="#F5D6DC"/><rect x="30" y="58" width="62" height="16" rx="3" fill="#FEF5D8"/><rect x="24" y="74" width="64" height="16" rx="3" fill="#F2ECF8"/>' +
+          '<text x="58" y="53" text-anchor="middle" fill="#702D43" stroke="none" font-family="Cormorant Garamond, Georgia, serif" font-size="8.5">DEUTSCH</text>' +
+          '<rect x="120" y="46" width="54" height="42" rx="7" fill="#FFF6E6"/>' +
+          '<path d="M138 46v-7a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4v7"/><line x1="133" y1="46" x2="133" y2="88" stroke="#C98291"/><line x1="161" y1="46" x2="161" y2="88" stroke="#C98291"/>' +
+          '<path d="M98 30Q142 6 184 22" stroke="#C98291" stroke-dasharray="3 4"/>' +
+          '<path d="M178 16l20 4-16 10-1-7-3-7Z" fill="#FFFDF9"/>' +
+          '</svg>',
+      },
+      july: {
+        caption: "Match rivalry & July 15 🎂",
+        svg: '<svg viewBox="0 0 220 110" fill="none" stroke="#8B7468" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">' +
+          '<circle cx="46" cy="58" r="24" fill="#FFFDF9"/><polygon points="46,44 56,51 52,63 40,63 36,51" fill="#17182E" stroke="none"/>' +
+          '<line x1="46" y1="44" x2="46" y2="34"/><line x1="56" y1="51" x2="67" y2="47"/><line x1="36" y1="51" x2="25" y2="47"/><line x1="40" y1="63" x2="32" y2="74"/><line x1="52" y1="63" x2="60" y2="74"/>' +
+          '<rect x="92" y="54" width="54" height="32" rx="5" fill="#FDEBF0"/>' +
+          '<path d="M92 64q9 8 18 0t18 0 18 0" stroke="#C98291" fill="#FFFDF9"/>' +
+          '<line x1="119" y1="38" x2="119" y2="54" stroke="#702D43" stroke-width="2"/><path d="M119 28c3 4 3 8 0 10-3-2-3-6 0-10Z" fill="#E9B467" stroke="none"/>' +
+          '<circle cx="182" cy="56" r="20" fill="#FEF5D8"/><line x1="182" y1="56" x2="182" y2="42"/><line x1="182" y1="56" x2="192" y2="56"/>' +
+          '<text x="182" y="90" text-anchor="middle" fill="#702D43" stroke="none" font-family="Cormorant Garamond, Georgia, serif" font-size="9">12:00</text>' +
+          '</svg>',
+      },
+      august: {
+        caption: "Onam, scooter & night ride",
+        svg: '<svg viewBox="0 0 220 110" fill="none" stroke="#8B7468" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">' +
+          '<circle cx="48" cy="58" r="24" fill="#FEF5D8" stroke="#D8B56C"/><circle cx="48" cy="58" r="15" fill="#FDEBF0" stroke="#C98291"/><circle cx="48" cy="58" r="6" fill="#702D43" stroke="none"/>' +
+          '<circle cx="108" cy="78" r="10" fill="#FFFDF9"/><circle cx="152" cy="78" r="10" fill="#FFFDF9"/>' +
+          '<path d="M108 78h16l10-18h14l4 18M138 60l4-18h-8" stroke="#702D43" stroke-width="1.7"/>' +
+          '<rect x="114" y="60" width="18" height="8" rx="4" fill="#F5D6DC" stroke="none"/>' +
+          '<path d="M188 26c-8 0-14 6-14 14 0 11 14 25 14 25s14-14 14-25c0-8-6-14-14-14Z" fill="#FDEBF0" stroke="#702D43"/>' +
+          '<circle cx="188" cy="40" r="4.5" fill="#702D43" stroke="none"/>' +
+          '<path d="M104 26l1.5 3.5 3.5 1.5-3.5 1.5-1.5 3.5-1.5-3.5-3.5-1.5 3.5-1.5 1.5-3.5Z" fill="#D8B56C" stroke="none"/>' +
+          '</svg>',
+      },
+      september: {
+        caption: "Movies, songs & Sept 29",
+        svg: '<svg viewBox="0 0 220 110" fill="none" stroke="#8B7468" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">' +
+          '<rect x="26" y="34" width="90" height="44" rx="5" fill="#FFF6E6" transform="rotate(-4 71 56)"/>' +
+          '<line x1="52" y1="33" x2="50" y2="77" stroke-dasharray="3 3"/>' +
+          '<text x="82" y="54" text-anchor="middle" fill="#702D43" stroke="none" font-family="Cormorant Garamond, Georgia, serif" font-size="10" letter-spacing="1.4">CINEMA</text>' +
+          '<text x="82" y="68" text-anchor="middle" fill="#8B7468" stroke="none" font-family="Cormorant Garamond, Georgia, serif" font-size="8">SEPT 29 ♡</text>' +
+          '<path d="M148 76V34l30-8v42" stroke="#702D43" stroke-width="1.6"/>' +
+          '<circle cx="141" cy="76" r="7" fill="#F5D6DC"/><circle cx="171" cy="68" r="7" fill="#F2ECF8"/>' +
+          '<circle cx="195" cy="34" r="3.5" fill="#C98291" stroke="none"/>' +
+          '<path d="M126 24q6-6 12 0" stroke="#99AA8C"/>' +
+          '</svg>',
+      },
+      october: {
+        caption: "White flower & October 31 🤍",
+        svg: '<svg viewBox="0 0 220 110" fill="none" stroke="#8B7468" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">' +
+          '<path d="M22 72c18-10 34-10 46 0 12-10 28-10 46 0V36c-18-8-34-8-46 2-12-10-28-10-46-2v36Z" fill="#FFFDF9"/>' +
+          '<line x1="68" y1="38" x2="68" y2="72" stroke="#C98291"/>' +
+          '<path d="M144 82V50" stroke="#99AA8C" stroke-width="1.6"/>' +
+          '<circle cx="144" cy="38" r="14" fill="#FFFDF9" stroke="#D9C5C9"/><circle cx="144" cy="38" r="5" fill="#FEF5D8" stroke="#D8B56C"/>' +
+          '<rect x="166" y="54" width="38" height="28" rx="4" fill="#FDEBF0"/><path d="M166 56l19 14 19-14"/><circle cx="185" cy="69" r="3.2" fill="#702D43" stroke="none"/>' +
+          '<path d="M122 24c-2-3 2-6 4-2 2-4 6-1 4 2l-4 4-4-4Z" fill="#C98291" stroke="none"/>' +
+          '</svg>',
+      },
+      november: {
+        caption: "Her YES & our songs",
+        svg: '<svg viewBox="0 0 220 110" fill="none" stroke="#8B7468" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">' +
+          '<circle cx="70" cy="54" r="28" fill="#702D43" stroke="none" opacity="0.92"/>' +
+          '<circle cx="70" cy="54" r="22" fill="none" stroke="#F5D6DC" stroke-width="1" opacity="0.7"/>' +
+          '<path d="M70 67s-11-7-13-14c-1.5-5 1.8-9.5 6.5-9.5 2.6 0 4.9 1.3 6.5 3.5 1.6-2.2 3.9-3.5 6.5-3.5 4.7 0 8 4.5 6.5 9.5-2 7-13 14-13 14Z" fill="#FDEBF0" stroke="none"/>' +
+          '<text x="70" y="96" text-anchor="middle" fill="#702D43" stroke="none" font-family="Caveat, Georgia, serif" font-size="14">YES 🤍</text>' +
+          '<path d="M142 74V36l26-7v38" stroke="#702D43" stroke-width="1.6"/>' +
+          '<circle cx="135" cy="74" r="6.5" fill="#F5D6DC"/><circle cx="161" cy="67" r="6.5" fill="#F2ECF8"/>' +
+          '<path d="M188 30l1.6 4 4 1.6-4 1.6-1.6 4-1.6-4-4-1.6 4-1.6 1.6-4Z" fill="#C98291" stroke="none"/>' +
+          '</svg>',
+      },
+      december: {
+        caption: "Video calls & midnight sparks",
+        svg: '<svg viewBox="0 0 220 110" fill="none" stroke="#8B7468" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">' +
+          '<rect x="22" y="24" width="84" height="58" rx="8" fill="#17182E" stroke="#8B7468"/>' +
+          '<circle cx="52" cy="50" r="9" fill="#F5D6DC" stroke="none"/><circle cx="76" cy="50" r="9" fill="#FEF5D8" stroke="none"/>' +
+          '<path d="M64 40c-1.5-2.5 1.5-5 3-2 1.5-3 4.5-.5 3 2l-3 3-3-3Z" fill="#C98291" stroke="none"/>' +
+          '<rect x="124" y="26" width="54" height="54" rx="6" fill="#FFFDF9"/>' +
+          '<rect x="124" y="26" width="54" height="16" rx="6" fill="#F2ECF8" stroke="none"/>' +
+          '<text x="151" y="38" text-anchor="middle" fill="#702D43" stroke="none" font-family="Cormorant Garamond, Georgia, serif" font-size="9" letter-spacing="1.4">DEC</text>' +
+          '<text x="151" y="64" text-anchor="middle" fill="#702D43" stroke="none" font-family="Cormorant Garamond, Georgia, serif" font-size="18">2026</text>' +
+          '<path d="M192 20v16M184 28h16M187 23l10 10M197 23l-10 10" stroke="#C98291" stroke-width="1.2"/>' +
+          '<path d="M196 66l2 5 5 2-5 2-2 5-2-5-5-2 5-2 2-5Z" fill="#D8B56C" stroke="none"/>' +
+          '</svg>',
+      },
+    };
+    return map[theme] || map.january;
+  }
+
+  /* ------------------------------------------------------------------------
+     9d. Interactive 2026 Memory Scrapbook (12 Months + Final Page)
+     ------------------------------------------------------------------------ */
+  function initScrapbook2026() {
+    const sb = cfg.scrapbook2026;
+    const pillsWrap = $("scrapbook-pills");
+    const track = $("scrapbook-track");
+    const viewport = $("scrapbook-viewport");
+    const prevBtn = $("scrapbook-prev");
+    const nextBtn = $("scrapbook-next");
+    const progressFill = $("scrapbook-progress-fill");
+    const progressLabel = $("scrapbook-progress-label");
+    const counter = $("scrapbook-counter");
+    if (!sb || !Array.isArray(sb.months) || !track || !viewport) return;
+
+    setText("scrapbook26-eyebrow", sb.eyebrow);
+    setText("scrapbook26-heading", sb.heading);
+    setText("scrapbook26-subtitle", sb.subtitle);
+
+    const months = sb.months;
+    const totalPages = months.length + 1; // 12 months + Final Page
+    let currentIndex = 0;
+
+    track.innerHTML = "";
+    if (pillsWrap) pillsWrap.innerHTML = "";
+
+    function makeMonthPhotoEl(photo) {
+      const fig = document.createElement("figure");
+      fig.className = "month-photo";
+      if (photo.style === "story") fig.classList.add("month-photo--story");
+
+      const frame = document.createElement("div");
+      frame.className = "month-photo__frame";
+
+      if (photo.style === "story") {
+        const bar = document.createElement("div");
+        bar.className = "month-photo__story-bar";
+        bar.setAttribute("aria-hidden", "true");
+        frame.appendChild(bar);
+      }
+
+      const addPlaceholder = () => {
+        frame.innerHTML = "";
+        if (photo.style === "story") {
+          const bar = document.createElement("div");
+          bar.className = "month-photo__story-bar";
+          bar.setAttribute("aria-hidden", "true");
+          frame.appendChild(bar);
+        }
+        frame.insertAdjacentHTML(
+          "beforeend",
+          '<svg class="month-photo__placeholder-icon" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+            '<rect x="4" y="8" width="28" height="21" rx="3.5"/>' +
+            '<path d="M12 8l2-3h8l2 3"/>' +
+            '<circle cx="18" cy="18.5" r="5"/>' +
+          '</svg>'
+        );
+        const code = document.createElement("span");
+        code.className = "month-photo__placeholder-code";
+        code.textContent = photo.placeholder || "[PHOTO]";
+        frame.appendChild(code);
+      };
+
+      if (photo.src && photo.src.trim()) {
+        const img = document.createElement("img");
+        img.className = "month-photo__img";
+        img.src = photo.src.trim();
+        img.alt = photo.alt || photo.label || "2026 memory photograph";
+        img.loading = "lazy";
+        img.addEventListener("load", syncViewportHeight);
+        img.addEventListener("error", addPlaceholder);
+        frame.appendChild(img);
+      } else {
+        addPlaceholder();
+      }
+
+      fig.appendChild(frame);
+      if (photo.label) {
+        const cap = document.createElement("figcaption");
+        cap.className = "month-photo__label";
+        cap.textContent = photo.label;
+        fig.appendChild(cap);
+      }
+      return fig;
+    }
+
+    function createPill(label, idx, ariaLabel) {
+      if (!pillsWrap) return;
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "scrapbook-pill";
+      btn.setAttribute("role", "tab");
+      btn.setAttribute("aria-selected", idx === 0 ? "true" : "false");
+      btn.setAttribute("aria-label", ariaLabel || label);
+      btn.textContent = label;
+      btn.addEventListener("click", () => goToPage(idx, false));
+      pillsWrap.appendChild(btn);
+    }
+
+    const noteTilts = ["-1.4deg", "1.1deg", "-0.9deg"];
+    const tapeRots = ["-2deg", "2.5deg", "-1.5deg"];
+
+    months.forEach((m, idx) => {
+      createPill(
+        m.shortLabel || m.month.slice(0, 3),
+        idx,
+        m.month + " — " + m.title
+      );
+
+      const page = document.createElement("article");
+      page.className = "scrapbook-page";
+      if (idx === 0) page.classList.add("is-active");
+      page.setAttribute("data-page-index", String(idx));
+
+      const sheet = document.createElement("div");
+      sheet.className = "journal-sheet";
+      sheet.setAttribute("data-theme", m.themeColor || "pink");
+
+      sheet.insertAdjacentHTML(
+        "beforeend",
+        '<span class="journal-sheet__doodle journal-sheet__doodle--tl" aria-hidden="true">♡ ✦</span>' +
+        '<span class="journal-sheet__doodle journal-sheet__doodle--tr" aria-hidden="true">✦ ♡</span>'
+      );
+
+      // Header
+      const header = document.createElement("header");
+      header.className = "journal-header";
+      const badge = document.createElement("span");
+      badge.className = "journal-header__month";
+      badge.textContent = m.month + " " + (m.emoji || "");
+      const title = document.createElement("h3");
+      title.className = "journal-header__title";
+      title.textContent = m.title;
+      header.appendChild(badge);
+      header.appendChild(title);
+      sheet.appendChild(header);
+
+      // Two-column layout: Sticky notes + Decorative sticker / Photo placeholders
+      const layout = document.createElement("div");
+      layout.className = "journal-layout";
+
+      const notesCol = document.createElement("div");
+      notesCol.className = "journal-notes";
+      (m.notes || []).forEach((n, ni) => {
+        const note = document.createElement("div");
+        note.className = "sticky-note";
+        note.setAttribute("data-tone", n.tone || "cream");
+        note.setAttribute("role", "button");
+        note.setAttribute("tabindex", "0");
+        note.style.setProperty("--note-tilt", noteTilts[ni % noteTilts.length]);
+        note.style.setProperty("--note-tape", tapeRots[ni % tapeRots.length]);
+
+        const meta = document.createElement("div");
+        meta.className = "sticky-note__meta";
+        const lbl = document.createElement("span");
+        lbl.className = "sticky-note__label";
+        lbl.textContent = n.label || "Memory " + (ni + 1);
+        const hrt = document.createElement("span");
+        hrt.className = "sticky-note__heart";
+        hrt.textContent = "♡";
+        hrt.setAttribute("aria-hidden", "true");
+        meta.appendChild(lbl);
+        meta.appendChild(hrt);
+
+        const body = document.createElement("p");
+        body.className = "sticky-note__text";
+        body.textContent = n.text;
+
+        note.appendChild(meta);
+        note.appendChild(body);
+        attachHeartBurst(note);
+        note.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            const r = note.getBoundingClientRect();
+            spawnNoteHearts(r.left + r.width / 2, r.top + r.height / 2, 5);
+          }
+        });
+        notesCol.appendChild(note);
+      });
+      layout.appendChild(notesCol);
+
+      // Visual column (bespoke inline SVG sticker + labelled empty photo frames)
+      const visCol = document.createElement("div");
+      visCol.className = "journal-visuals";
+
+      const stickerData = getMonthSticker(m.visualTheme || m.id);
+      const stickerCard = document.createElement("div");
+      stickerCard.className = "sticker-card";
+      stickerCard.setAttribute("aria-hidden", "true");
+      stickerCard.innerHTML = stickerData.svg;
+      const stickerCap = document.createElement("span");
+      stickerCap.className = "sticker-card__caption";
+      stickerCap.textContent = stickerData.caption;
+      stickerCard.appendChild(stickerCap);
+      visCol.appendChild(stickerCard);
+
+      if (Array.isArray(m.photos) && m.photos.length > 0) {
+        const photosWrap = document.createElement("div");
+        photosWrap.className = "month-photos";
+        m.photos.forEach((p) => photosWrap.appendChild(makeMonthPhotoEl(p)));
+        visCol.appendChild(photosWrap);
+      }
+
+      layout.appendChild(visCol);
+      sheet.appendChild(layout);
+
+      // Monthly relationship reminder (only rendered when provided)
+      if (m.reminder && m.reminder.trim()) {
+        const rem = document.createElement("div");
+        rem.className = "journal-reminder";
+        const remEye = document.createElement("p");
+        remEye.className = "journal-reminder__eyebrow";
+        remEye.textContent = "A Little Reminder for Us ♡";
+        const remText = document.createElement("p");
+        remText.className = "journal-reminder__text";
+        remText.textContent = m.reminder;
+        rem.appendChild(remEye);
+        rem.appendChild(remText);
+        attachHeartBurst(rem);
+        sheet.appendChild(rem);
+      }
+
+      // Month footer: "Another little chapter completed. ♡" + "Turn the page →"
+      const footer = document.createElement("footer");
+      footer.className = "journal-footer";
+      const done = document.createElement("p");
+      done.className = "journal-footer__done";
+      done.textContent = sb.chapterFooterText || "Another little chapter completed. ♡";
+      const turnBtn = document.createElement("button");
+      turnBtn.type = "button";
+      turnBtn.className = "journal-footer__turn";
+      turnBtn.textContent = sb.turnPageLabel || "Turn the page →";
+      turnBtn.addEventListener("click", () => goToPage(idx + 1, true));
+      footer.appendChild(done);
+      footer.appendChild(turnBtn);
+      sheet.appendChild(footer);
+
+      page.appendChild(sheet);
+      track.appendChild(page);
+    });
+
+    // Final Scrapbook Page (Page 13)
+    const fp = sb.finalPage || {};
+    createPill("♡", totalPages - 1, "Final 2026 scrapbook page");
+
+    const finalPage = document.createElement("article");
+    finalPage.className = "scrapbook-page";
+    finalPage.setAttribute("data-page-index", String(totalPages - 1));
+
+    const finalSheet = document.createElement("div");
+    finalSheet.className = "journal-sheet journal-sheet--final";
+    finalSheet.setAttribute("data-theme", "pink");
+    finalSheet.insertAdjacentHTML(
+      "beforeend",
+      '<img src="assets/floral-corner.jpg" alt="" class="journal-final__floral journal-final__floral--tl" loading="lazy" aria-hidden="true"/>' +
+      '<img src="assets/floral-corner.jpg" alt="" class="journal-final__floral journal-final__floral--br" loading="lazy" aria-hidden="true"/>'
+    );
+
+    const fInner = document.createElement("div");
+    fInner.className = "journal-final__inner";
+    const fEye = document.createElement("p");
+    fEye.className = "journal-final__eyebrow";
+    fEye.textContent = fp.eyebrow || "Chapter 12 Complete";
+    const fHead = document.createElement("h3");
+    fHead.className = "journal-final__heading";
+    fHead.textContent = fp.heading || "Look How Far We've Come...";
+    const fBody = document.createElement("div");
+    fBody.className = "journal-final__paragraphs";
+    (fp.paragraphs || []).forEach((text) => {
+      const p = document.createElement("p");
+      p.textContent = text;
+      fBody.appendChild(p);
+    });
+    const fClose = document.createElement("p");
+    fClose.className = "journal-final__closing";
+    fClose.textContent = fp.closingLine || "";
+    const fNext = document.createElement("a");
+    fNext.href = "#reminders";
+    fNext.className = "btn-primary";
+    fNext.style.textDecoration = "none";
+    fNext.textContent = fp.nextSectionLabel || "A few quiet reminders for us ↓";
+    attachHeartBurst(fClose);
+
+    fInner.appendChild(fEye);
+    fInner.appendChild(fHead);
+    fInner.appendChild(fBody);
+    fInner.appendChild(fClose);
+    fInner.appendChild(fNext);
+    finalSheet.appendChild(fInner);
+    finalPage.appendChild(finalSheet);
+    track.appendChild(finalPage);
+
+    function syncViewportHeight() {
+      const activePage = track.children[currentIndex];
+      if (!activePage) return;
+      const h = activePage.offsetHeight;
+      if (h > 0) viewport.style.height = h + "px";
+    }
+
+    function updateControls(scrollIntoBook) {
+      const pages = track.children;
+      for (let i = 0; i < pages.length; i++) {
+        pages[i].classList.toggle("is-active", i === currentIndex);
+      }
+      track.style.transform = "translate3d(" + (-currentIndex * 100) + "%, 0, 0)";
+
+      if (pillsWrap) {
+        const pills = pillsWrap.querySelectorAll(".scrapbook-pill");
+        pills.forEach((p, i) => {
+          const active = i === currentIndex;
+          p.classList.toggle("is-active", active);
+          p.setAttribute("aria-selected", String(active));
+          if (active && pillsWrap.scrollWidth > pillsWrap.clientWidth) {
+            const left = p.offsetLeft - pillsWrap.clientWidth / 2 + p.clientWidth / 2;
+            pillsWrap.scrollTo({ left: Math.max(0, left), behavior: "smooth" });
+          }
+        });
+      }
+
+      if (prevBtn) prevBtn.disabled = currentIndex === 0;
+      if (nextBtn) nextBtn.disabled = currentIndex === totalPages - 1;
+      if (progressFill) {
+        progressFill.style.width = (((currentIndex + 1) / totalPages) * 100).toFixed(1) + "%";
+      }
+      if (counter) {
+        counter.textContent = pad2(currentIndex + 1) + " / " + pad2(totalPages);
+      }
+      if (progressLabel) {
+        if (currentIndex < months.length) {
+          progressLabel.textContent = months[currentIndex].month + " 2026";
+        } else {
+          progressLabel.textContent = "Final Page ♡";
+        }
+      }
+
+      syncViewportHeight();
+      setTimeout(syncViewportHeight, 180);
+
+      if (scrollIntoBook) {
+        const bookTop = ($("scrapbook-book") || viewport).getBoundingClientRect().top;
+        if (bookTop < 12) {
+          ($("scrapbook-2026") || viewport).scrollIntoView({
+            behavior: prefersReducedMotion ? "auto" : "smooth",
+            block: "start",
+          });
+        }
+      }
+    }
+
+    function goToPage(index, scrollIntoBook) {
+      const clamped = Math.max(0, Math.min(totalPages - 1, index));
+      if (clamped === currentIndex && !scrollIntoBook) return;
+      currentIndex = clamped;
+      updateControls(scrollIntoBook);
+    }
+
+    if (prevBtn) prevBtn.addEventListener("click", () => goToPage(currentIndex - 1, false));
+    if (nextBtn) nextBtn.addEventListener("click", () => goToPage(currentIndex + 1, false));
+
+    // Touch / pointer horizontal swipe (preserves smooth vertical scroll!)
+    let swipeStartX = 0;
+    let swipeStartY = 0;
+    let swiping = false;
+    viewport.addEventListener(
+      "pointerdown",
+      (e) => {
+        if (e.target && e.target.closest("button, a")) return;
+        swiping = true;
+        swipeStartX = e.clientX;
+        swipeStartY = e.clientY;
+      },
+      { passive: true }
+    );
+    viewport.addEventListener(
+      "pointerup",
+      (e) => {
+        if (!swiping) return;
+        swiping = false;
+        const dx = e.clientX - swipeStartX;
+        const dy = e.clientY - swipeStartY;
+        if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.25) {
+          if (dx < 0 && currentIndex < totalPages - 1) goToPage(currentIndex + 1, false);
+          if (dx > 0 && currentIndex > 0) goToPage(currentIndex - 1, false);
+        }
+      },
+      { passive: true }
+    );
+    viewport.addEventListener("pointercancel", () => {
+      swiping = false;
+    });
+
+    // Desktop keyboard left/right navigation when scrapbook is in view
+    document.addEventListener("keydown", (e) => {
+      if (root.getAttribute("data-app-state") !== "unlocked") return;
+      const lb = $("photo-lightbox");
+      if (lb && lb.classList.contains("is-open")) return;
+      if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+      const activeTag = (document.activeElement && document.activeElement.tagName) || "";
+      if (/INPUT|TEXTAREA|SELECT/.test(activeTag)) return;
+
+      const sec = $("scrapbook-2026");
+      if (!sec) return;
+      const r = sec.getBoundingClientRect();
+      const inView = r.top < window.innerHeight * 0.72 && r.bottom > window.innerHeight * 0.25;
+      if (!inView) return;
+
+      if (e.key === "ArrowRight" && currentIndex < totalPages - 1) {
+        e.preventDefault();
+        goToPage(currentIndex + 1, false);
+      } else if (e.key === "ArrowLeft" && currentIndex > 0) {
+        e.preventDefault();
+        goToPage(currentIndex - 1, false);
+      }
+    });
+
+    window.addEventListener("resize", syncViewportHeight, { passive: true });
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(syncViewportHeight);
+    }
+
+    updateControls(false);
+    // Expose sync for post-unlock layout refresh
+    window.__syncScrapbookHeight = syncViewportHeight;
+  }
+
+  /* ------------------------------------------------------------------------
+     9e. Relationship Reminders & Smooth Bridge to Existing 2027 Letter
+     ------------------------------------------------------------------------ */
+  function initReminders() {
+    const rem = cfg.reminders;
+    const grid = $("reminders-grid");
+    if (!rem || !grid) return;
+
+    setText("reminders-eyebrow", rem.eyebrow);
+    setText("reminders-heading", rem.heading);
+    setText("reminders-transition-text", rem.transitionText);
+    setText("read-letter-btn", rem.transitionButton);
+
+    grid.innerHTML = "";
+    const tilts = ["-1.4deg", "1.2deg", "-0.8deg", "1.5deg", "-1.1deg", "0.9deg"];
+    const tapes = ["-2deg", "2deg", "-1.5deg", "1.5deg", "-2.5deg", "2deg"];
+
+    (rem.items || []).forEach((item, idx) => {
+      const card = document.createElement("article");
+      card.className = "reminder-card reveal-on-scroll";
+      card.setAttribute("data-tone", item.tone || "cream");
+      card.style.setProperty("--r-tilt", tilts[idx % tilts.length]);
+      card.style.setProperty("--r-tape", tapes[idx % tapes.length]);
+      card.style.transitionDelay = Math.min(idx * 80, 320) + "ms";
+      card.setAttribute("tabindex", "0");
+
+      const num = document.createElement("span");
+      num.className = "reminder-card__num";
+      num.textContent = "0" + (idx + 1);
+
+      const text = document.createElement("p");
+      text.className = "reminder-card__text";
+      text.textContent = item.text;
+
+      const hrt = document.createElement("span");
+      hrt.className = "reminder-card__heart";
+      hrt.textContent = "♡";
+      hrt.setAttribute("aria-hidden", "true");
+
+      card.appendChild(num);
+      card.appendChild(text);
+      card.appendChild(hrt);
+      attachHeartBurst(card);
+      card.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          const r = card.getBoundingClientRect();
+          spawnNoteHearts(r.left + r.width / 2, r.top + r.height / 2, 5);
+        }
+      });
+      grid.appendChild(card);
+    });
+
+    const readBtn = $("read-letter-btn");
+    if (readBtn) {
+      readBtn.addEventListener("click", () => {
+        const stage = $("envelope-stage");
+        const env = $("main-envelope");
+        if (stage) {
+          stage.scrollIntoView({
+            behavior: prefersReducedMotion ? "auto" : "smooth",
+            block: "start",
+          });
+        }
+        if (env) {
+          setTimeout(() => {
+            env.classList.remove("is-spotlight");
+            void env.offsetWidth;
+            env.classList.add("is-spotlight");
+          }, 520);
+        }
+      });
+    }
+  }
+
+  /* ------------------------------------------------------------------------
      Boot
      ------------------------------------------------------------------------ */
   hydrateContent();
+  initScrapbook2026();
+  initReminders();
   initLightbox();
   initEnvelope();
   initMusicToggle();
@@ -1314,5 +2034,10 @@
   initCountdownGate();
   refreshScrollObserver();
   updateSurfaceThemes();
-  requestAnimationFrame(updateSurfaceThemes);
+  requestAnimationFrame(() => {
+    updateSurfaceThemes();
+    if (typeof window.__syncScrapbookHeight === "function") {
+      window.__syncScrapbookHeight();
+    }
+  });
 })();
