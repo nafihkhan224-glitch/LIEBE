@@ -1,0 +1,776 @@
+<!DOCTYPE html>
+<html lang="en" data-app-state="locked" data-envelope-state="sealed">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover"
+    />
+    <meta
+      name="theme-color"
+      content="#17182E"
+      id="meta-theme-color"
+    />
+    <meta
+      name="description"
+      content="A Letter for Our 2027 — a personal New Year's love letter waiting to open at midnight."
+    />
+    <title>A Letter for Our 2027</title>
+
+    <!-- Elegant Romantic Typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;500;600&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Lora:ital,wght@0,400;0,500;1,400&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Favicon: tiny burgundy heart -->
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23702D43' d='M16 28.4l-1.9-1.7C7.2 20.5 3 16.6 3 11.7 3 7.8 6 4.8 9.9 4.8c2.2 0 4.3 1 5.6 2.6L16 8l.5-.6c1.3-1.6 3.4-2.6 5.6-2.6 3.9 0 6.9 3 6.9 6.9 0 4.9-4.2 8.8-11.1 15L16 28.4z'/%3E%3C/svg%3E"
+    />
+
+    <link rel="stylesheet" href="styles.css" />
+
+    <!-- Personal editable content (loaded early so state boots with zero flicker) -->
+    <script src="config.js"></script>
+    <script>
+      (function () {
+        var cfg = window.LOVE_LETTER_CONFIG || {};
+        var params = new URLSearchParams(window.location.search);
+        var preview = params.get("preview");
+        var targetMs = Date.parse(cfg.unlockAtISO || "2027-01-01T00:00:00+05:30");
+        var isAfterMidnight = !Number.isNaN(targetMs) && Date.now() >= targetMs;
+        if (preview === "open" || cfg.previewUnlocked === true || (preview !== "midnight" && isAfterMidnight)) {
+          document.documentElement.setAttribute("data-app-state", "unlocked");
+        } else {
+          document.documentElement.setAttribute("data-app-state", "locked");
+        }
+      })();
+    </script>
+  </head>
+
+  <body class="app-body">
+    <!-- Subtle interactive heart/sparkle trail layer (desktop move + mobile tap) -->
+    <div id="cursor-particles" class="cursor-particles" aria-hidden="true"></div>
+
+    <!-- Custom desktop heart cursor (automatically disabled on touch devices) -->
+    <div id="custom-cursor" class="custom-cursor" aria-hidden="true">
+      <svg viewBox="0 0 28 28" class="custom-cursor__heart" fill="none">
+        <path
+          class="custom-cursor__fill"
+          d="M14 24.4s-8.7-5.6-10.7-11.3C1.8 8.9 4.5 4.9 8.7 4.9c2.2 0 4.1 1.1 5.3 2.9 1.2-1.8 3.1-2.9 5.3-2.9 4.2 0 6.9 4 5.4 8.2-2 5.7-10.7 11.3-10.7 11.3Z"
+        />
+      </svg>
+    </div>
+
+    <!-- Persistent optional background music toggle (never autoplays) -->
+    <button
+      id="music-toggle"
+      class="music-toggle"
+      type="button"
+      aria-pressed="false"
+      aria-label="Play music"
+      title="Play background music"
+    >
+      <span class="music-toggle__icon" aria-hidden="true">
+        <svg
+          class="music-toggle__note"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.5"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="M9 18V6l11-2v12" />
+          <circle cx="6.5" cy="18" r="2.5" />
+          <circle cx="17.5" cy="16" r="2.5" />
+        </svg>
+        <span class="music-toggle__bars">
+          <i></i><i></i><i></i>
+        </span>
+      </span>
+      <span class="music-toggle__label" id="music-toggle-label">Play music</span>
+    </button>
+
+    <!-- Hidden audio element (populated only if music.src is set in config.js) -->
+    <audio id="bg-audio" loop preload="none"></audio>
+
+    <!-- Subtle non-intrusive toast for optional notices -->
+    <div
+      id="toast"
+      class="toast"
+      role="status"
+      aria-live="polite"
+      aria-hidden="true"
+    ></div>
+
+    <!-- ====================================================================
+         1. MIDNIGHT OPENING EXPERIENCE (Locked until Jan 1, 2027 00:00 IST)
+         ==================================================================== -->
+    <section
+      id="midnight-gate"
+      class="midnight-gate"
+      aria-label="Midnight countdown to 2027"
+    >
+      <canvas id="midnight-stars" class="midnight-gate__canvas" aria-hidden="true"></canvas>
+      <div class="midnight-gate__vignette" aria-hidden="true"></div>
+      <div class="midnight-gate__dawn-veil" aria-hidden="true"></div>
+
+      <div class="midnight-gate__content">
+        <p class="midnight-gate__eyebrow" id="countdown-eyebrow">
+          For someone unforgettable
+        </p>
+
+        <!-- Small glowing envelope illustration -->
+        <div class="glow-envelope" aria-hidden="true">
+          <div class="glow-envelope__halo"></div>
+          <svg
+            class="glow-envelope__svg"
+            viewBox="0 0 180 128"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <defs>
+              <linearGradient id="miniEnvBody" x1="20" y1="16" x2="160" y2="118" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#FFF8F0" />
+                <stop offset="60%" stop-color="#F8E9DD" />
+                <stop offset="100%" stop-color="#F0D4D9" />
+              </linearGradient>
+              <linearGradient id="miniEnvFlap" x1="90" y1="16" x2="90" y2="74" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#FFFDF9" />
+                <stop offset="100%" stop-color="#F3DFDC" />
+              </linearGradient>
+              <radialGradient id="miniSeal" cx="42%" cy="35%" r="65%">
+                <stop offset="0%" stop-color="#9B435E" />
+                <stop offset="60%" stop-color="#702D43" />
+                <stop offset="100%" stop-color="#4E1C2D" />
+              </radialGradient>
+              <filter id="miniGlow" x="-25%" y="-25%" width="150%" height="150%">
+                <feDropShadow dx="0" dy="8" stdDeviation="10" flood-color="#F5D6DC" flood-opacity="0.32" />
+              </filter>
+            </defs>
+
+            <!-- Subtle decorative celestial ring -->
+            <ellipse
+              cx="90"
+              cy="64"
+              rx="82"
+              ry="56"
+              stroke="#F5D6DC"
+              stroke-opacity="0.18"
+              stroke-width="0.75"
+              stroke-dasharray="2 5"
+            />
+
+            <g filter="url(#miniGlow)">
+              <!-- Envelope base -->
+              <rect
+                x="24"
+                y="24"
+                width="132"
+                height="82"
+                rx="6"
+                fill="url(#miniEnvBody)"
+                stroke="rgba(201,130,145,0.4)"
+                stroke-width="1"
+              />
+              <!-- Bottom fold lines -->
+              <path
+                d="M26 104L77 65C84.5 59.5 95.5 59.5 103 65L154 104"
+                stroke="rgba(139,116,104,0.22)"
+                stroke-width="1"
+                fill="none"
+              />
+              <!-- Top flap -->
+              <path
+                d="M25 26L84 71.5C87.6 74.2 92.4 74.2 96 71.5L155 26"
+                fill="url(#miniEnvFlap)"
+                stroke="rgba(139,116,104,0.24)"
+                stroke-width="1"
+              />
+              <!-- Wax heart seal -->
+              <circle cx="90" cy="67" r="11.5" fill="url(#miniSeal)" />
+              <circle
+                cx="90"
+                cy="67"
+                r="9.2"
+                stroke="rgba(245,214,220,0.42)"
+                stroke-width="0.6"
+                fill="none"
+              />
+              <path
+                d="M90 71.8s-4.2-2.7-5-5.3c-.6-1.9.7-3.6 2.5-3.6 1 0 1.9.5 2.5 1.3.6-.8 1.5-1.3 2.5-1.3 1.8 0 3.1 1.7 2.5 3.6-.8 2.6-5 5.3-5 5.3Z"
+                fill="#F8E2E6"
+              />
+            </g>
+
+            <!-- Delicate twinkle stars around the envelope -->
+            <path d="M18 32l1.4 3.6L23 37l-3.6 1.4L18 42l-1.4-3.6L13 37l3.6-1.4L18 32Z" fill="#FFF8F0" fill-opacity="0.72" />
+            <path d="M164 26l1 2.7 2.7 1-2.7 1-1 2.7-1-2.7-2.7-1 2.7-1 1-2.7Z" fill="#F5D6DC" fill-opacity="0.8" />
+            <circle cx="160" cy="96" r="1.4" fill="#FFF8F0" fill-opacity="0.6" />
+            <circle cx="24" cy="92" r="1.2" fill="#F5D6DC" fill-opacity="0.55" />
+          </svg>
+        </div>
+
+        <h1 class="midnight-gate__heading" id="countdown-heading">
+          Something special is waiting for you...
+        </h1>
+
+        <p class="midnight-gate__unlocking" id="countdown-unlocking" aria-live="polite"></p>
+
+        <!-- Countdown timer (Days, Hours, Minutes, Seconds) -->
+        <div
+          class="countdown"
+          id="countdown"
+          role="timer"
+          aria-live="off"
+          aria-label="Time remaining until January 1, 2027, 12:00 AM IST"
+        >
+          <div class="countdown__unit">
+            <span class="countdown__value" id="cd-days">00</span>
+            <span class="countdown__label">Days</span>
+          </div>
+          <span class="countdown__sep" aria-hidden="true">·</span>
+          <div class="countdown__unit">
+            <span class="countdown__value" id="cd-hours">00</span>
+            <span class="countdown__label">Hours</span>
+          </div>
+          <span class="countdown__sep" aria-hidden="true">·</span>
+          <div class="countdown__unit">
+            <span class="countdown__value" id="cd-minutes">00</span>
+            <span class="countdown__label">Minutes</span>
+          </div>
+          <span class="countdown__sep" aria-hidden="true">·</span>
+          <div class="countdown__unit">
+            <span class="countdown__value" id="cd-seconds">00</span>
+            <span class="countdown__label">Seconds</span>
+          </div>
+        </div>
+
+        <p class="midnight-gate__subtext" id="countdown-subtext">
+          A little surprise, just for you. Open at midnight.
+        </p>
+
+        <p class="midnight-gate__date" id="countdown-date">
+          January 1, 2027 · 12:00 AM IST
+        </p>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         MAIN UNLOCKED EXPERIENCE
+         ==================================================================== -->
+    <main id="main-experience" class="main-experience">
+      <!-- ------------------------------------------------------------------
+           2. THE MAIN ENVELOPE EXPERIENCE
+           ------------------------------------------------------------------ -->
+      <section
+        id="envelope-stage"
+        class="envelope-stage"
+        aria-label="Opening envelope"
+      >
+        <!-- Soft watercolor botanical accents framing the stage -->
+        <img
+          src="assets/floral-corner.jpg"
+          alt=""
+          class="stage-floral stage-floral--tl"
+          aria-hidden="true"
+        />
+        <img
+          src="assets/floral-corner.jpg"
+          alt=""
+          class="stage-floral stage-floral--br"
+          aria-hidden="true"
+        />
+
+        <div class="envelope-stage__inner">
+          <p class="envelope-stage__eyebrow" aria-hidden="true">
+            A Letter for Our 2027
+          </p>
+
+          <h1 class="envelope-stage__heading" id="envelope-heading">
+            To someone who made my 2026 more beautiful...
+          </h1>
+
+          <p class="envelope-stage__subtext" id="envelope-subtext">
+            There's something I've wanted to tell you as we begin another year together.
+          </p>
+
+          <!-- Interactive 3D Envelope -->
+          <div class="envelope-wrap">
+            <div class="envelope-glow" aria-hidden="true"></div>
+            <img
+              src="assets/floral-corner.jpg"
+              alt=""
+              class="envelope-floral envelope-floral--left"
+              aria-hidden="true"
+            />
+            <img
+              src="assets/floral-corner.jpg"
+              alt=""
+              class="envelope-floral envelope-floral--right"
+              aria-hidden="true"
+            />
+
+            <div class="envelope-scene">
+            <div
+              class="envelope"
+              id="main-envelope"
+              role="img"
+              aria-label="A cream envelope sealed with a burgundy heart wax seal"
+            >
+              <!-- Envelope back & blush lining -->
+              <div class="envelope__back">
+                <div class="envelope__lining" aria-hidden="true"></div>
+              </div>
+
+              <!-- Emerging inner letter sheet -->
+              <div class="envelope__letter" aria-hidden="true">
+                <div class="envelope__letter-inner">
+                  <span class="envelope__letter-date">January 1, 2027</span>
+                  <span class="envelope__letter-title" id="envelope-preview-title">
+                    [LETTER_TITLE]
+                  </span>
+                  <span class="envelope__letter-rule"></span>
+                  <span class="envelope__letter-line"></span>
+                  <span class="envelope__letter-line envelope__letter-line--short"></span>
+                  <svg class="envelope__letter-heart" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M12 20.6s-7.4-4.7-9-9.5C1.8 7.5 4.1 4.2 7.6 4.2c1.8 0 3.4.9 4.4 2.4 1-1.5 2.6-2.4 4.4-2.4 3.5 0 5.8 3.3 4.6 6.9-1.6 4.8-9 9.5-9 9.5Z" />
+                  </svg>
+                </div>
+              </div>
+
+              <!-- Folded front pocket -->
+              <div class="envelope__pocket" aria-hidden="true">
+                <div class="envelope__fold envelope__fold--left"></div>
+                <div class="envelope__fold envelope__fold--right"></div>
+                <div class="envelope__fold envelope__fold--bottom"></div>
+              </div>
+
+              <!-- 3D Top flap -->
+              <div class="envelope__flap" aria-hidden="true">
+                <div class="envelope__flap-face envelope__flap-face--front"></div>
+                <div class="envelope__flap-face envelope__flap-face--back"></div>
+              </div>
+
+              <!-- Sculpted burgundy heart wax seal (interactive button too) -->
+              <button
+                type="button"
+                class="wax-seal"
+                id="wax-seal-btn"
+                aria-label="Break wax seal and open your letter"
+              >
+                <svg viewBox="0 0 92 92" class="wax-seal__svg" aria-hidden="true">
+                  <defs>
+                    <radialGradient id="waxBodyGrad" cx="38%" cy="32%" r="68%">
+                      <stop offset="0%" stop-color="#A44462" />
+                      <stop offset="48%" stop-color="#702D43" />
+                      <stop offset="100%" stop-color="#471828" />
+                    </radialGradient>
+                    <linearGradient id="waxRimGrad" x1="18" y1="16" x2="74" y2="76" gradientUnits="userSpaceOnUse">
+                      <stop offset="0%" stop-color="#E7B7C2" stop-opacity="0.7" />
+                      <stop offset="50%" stop-color="#B06278" stop-opacity="0.35" />
+                      <stop offset="100%" stop-color="#4A1A2A" stop-opacity="0.8" />
+                    </linearGradient>
+                  </defs>
+                  <!-- Organic wax puddle outer silhouette -->
+                  <path
+                    d="M46 6.5c6.4 0 11.4 2.4 16.5 4.2 5.4 1.9 11.4 3.9 14.6 9.3 3 5.1 3.7 11.3 5.6 17 2 6.1 4.2 12.1 2.3 18.6-1.9 6.3-7.6 10.6-12 15.3-4.6 4.9-8.8 11.4-15.6 13.3-6.4 1.8-13.2-1.1-19.6-.4-6.9.7-14.2 2.4-19.6-1.9-5.3-4.2-6.1-11.6-8.4-17.8C7.4 57.6 4.5 51.3 5.7 44.6c1.2-6.5 6.4-11.3 9.7-17.1 3.1-5.4 4.8-12 10.2-15.5C31.3 8.3 38.7 6.5 46 6.5Z"
+                    fill="url(#waxBodyGrad)"
+                  />
+                  <!-- Embossed inner stamp circle -->
+                  <circle
+                    cx="46"
+                    cy="46"
+                    r="28"
+                    fill="none"
+                    stroke="url(#waxRimGrad)"
+                    stroke-width="2"
+                  />
+                  <circle
+                    cx="46"
+                    cy="46"
+                    r="24.5"
+                    fill="rgba(72,24,40,0.3)"
+                    stroke="rgba(245,214,220,0.22)"
+                    stroke-width="0.9"
+                  />
+                  <!-- Embossed heart center -->
+                  <path
+                    d="M46 61.5s-13-8.3-15.9-16.8c-2-6.1 1.9-11.7 7.8-11.7 3.2 0 6.1 1.6 8.1 4.3 2-2.7 4.9-4.3 8.1-4.3 5.9 0 9.8 5.6 7.8 11.7C59 53.2 46 61.5 46 61.5Z"
+                    fill="#EBC4CD"
+                    fill-opacity="0.92"
+                  />
+                  <!-- Subtle wax highlight glint -->
+                  <path
+                    d="M27 29c4.5-6.2 11.2-9.5 18.5-9.8"
+                    stroke="rgba(255,248,240,0.32)"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    fill="none"
+                  />
+                </svg>
+              </button>
+
+              <!-- Delicate sparkle burst anchor on open -->
+              <div class="envelope__sparkles" id="envelope-sparkles" aria-hidden="true"></div>
+            </div>
+            </div>
+          </div>
+
+          <div class="envelope-stage__actions">
+            <button
+              type="button"
+              class="btn-primary"
+              id="open-letter-btn"
+            >
+              Open your letter ♡
+            </button>
+
+            <button
+              type="button"
+              class="envelope-stage__replay"
+              id="replay-envelope-btn"
+              hidden
+            >
+              Replay the envelope
+            </button>
+          </div>
+
+          <a
+            href="#letter"
+            class="scroll-whisper"
+            id="scroll-to-letter"
+            aria-label="Scroll down to read the letter"
+          >
+            <span>Read your letter</span>
+            <span class="scroll-whisper__line" aria-hidden="true"></span>
+          </a>
+        </div>
+      </section>
+
+      <!-- Sections revealed gracefully once the envelope is opened -->
+      <div id="letter-journey" class="letter-journey">
+        <!-- ----------------------------------------------------------------
+             3. THE LOVE LETTER SECTION
+             ---------------------------------------------------------------- -->
+        <section
+          id="letter"
+          class="letter-section"
+          aria-labelledby="letter-salutation"
+        >
+          <div class="letter-stack reveal-on-scroll">
+            <!-- Backing cream sheet for tactile stacked-paper depth -->
+            <div class="letter-sheet-back" aria-hidden="true"></div>
+
+            <article class="letter-paper">
+              <!-- Delicate watercolor floral corners -->
+              <img
+                src="assets/floral-corner.jpg"
+                alt=""
+                class="letter-paper__floral letter-paper__floral--tl"
+                loading="lazy"
+                aria-hidden="true"
+              />
+              <img
+                src="assets/floral-corner.jpg"
+                alt=""
+                class="letter-paper__floral letter-paper__floral--br"
+                loading="lazy"
+                aria-hidden="true"
+              />
+
+              <!-- Subtle double-line stationery border -->
+              <div class="letter-paper__frame" aria-hidden="true"></div>
+
+              <header class="letter-paper__header">
+                <span class="letter-paper__date" id="letter-date">
+                  January 1, 2027 · Just after midnight
+                </span>
+
+                <div class="letter-paper__mini-heart" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none">
+                    <path
+                      d="M12 20s-6.8-4.4-8.4-8.8C2.5 8 4.6 5 7.8 5c1.7 0 3.2.9 4.2 2.2C13 5.9 14.5 5 16.2 5c3.2 0 5.3 3 4.2 6.2C18.8 15.6 12 20 12 20Z"
+                      stroke="currentColor"
+                      stroke-width="1.3"
+                      fill="rgba(245,214,220,0.45)"
+                    />
+                  </svg>
+                </div>
+
+                <h2 class="letter-paper__salutation" id="letter-salutation">
+                  [LETTER_TITLE]
+                </h2>
+              </header>
+
+              <div class="letter-paper__body" id="letter-body">
+                <!-- Populated cleanly from config.js -->
+              </div>
+
+              <footer class="letter-paper__footer">
+                <div class="letter-paper__rule" aria-hidden="true">
+                  <span></span>
+                  <svg viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M12 20s-6.8-4.4-8.4-8.8C2.5 8 4.6 5 7.8 5c1.7 0 3.2.9 4.2 2.2C13 5.9 14.5 5 16.2 5c3.2 0 5.3 3 4.2 6.2C18.8 15.6 12 20 12 20Z" />
+                  </svg>
+                  <span></span>
+                </div>
+                <p class="letter-paper__closing" id="letter-closing">
+                  [LETTER_CLOSING]
+                </p>
+                <p class="letter-paper__signature" id="letter-signature">
+                  [MY_NAME]
+                </p>
+              </footer>
+            </article>
+          </div>
+        </section>
+
+        <!-- Botanical horizontal divider -->
+        <div class="botanical-divider reveal-on-scroll" aria-hidden="true">
+          <img src="assets/floral-sprig.jpg" alt="" loading="lazy" />
+        </div>
+
+        <!-- ----------------------------------------------------------------
+             4. OUR MEMORIES SECTION (Polaroid Scrapbook)
+             ---------------------------------------------------------------- -->
+        <section
+          id="memories"
+          class="memories-section"
+          aria-labelledby="memories-heading"
+        >
+          <div class="section-header reveal-on-scroll">
+            <p class="section-eyebrow" id="memories-eyebrow">Scrapbook</p>
+            <h2 class="section-heading" id="memories-heading">
+              Little Moments, Big Memories
+            </h2>
+            <div class="section-ornament" aria-hidden="true">
+              <span></span><i>♡</i><span></span>
+            </div>
+          </div>
+
+          <div class="scrapbook-grid" id="scrapbook-grid">
+            <!-- Polaroid frames populated dynamically from config.js -->
+          </div>
+        </section>
+
+        <!-- Soft divider transitioning toward the 2027 horizon -->
+        <div class="botanical-divider reveal-on-scroll" aria-hidden="true">
+          <img src="assets/floral-sprig.jpg" alt="" loading="lazy" />
+        </div>
+
+        <!-- ----------------------------------------------------------------
+             5. OUR FUTURE — 2027
+             ---------------------------------------------------------------- -->
+        <section
+          id="future"
+          class="future-section"
+          aria-labelledby="future-heading"
+        >
+          <div class="section-header reveal-on-scroll">
+            <p class="section-eyebrow" id="future-eyebrow">Looking ahead</p>
+            <h2 class="section-heading" id="future-heading">
+              A New Chapter, Together
+            </h2>
+            <p class="future-section__intro" id="future-intro">
+              Growing side by side, one quiet season at a time.
+            </p>
+          </div>
+
+          <!-- Painterly night-sky-to-sunrise winding path landscape -->
+          <div class="horizon-card reveal-on-scroll">
+            <div class="horizon-card__art">
+              <img
+                src="assets/future-horizon.jpg"
+                alt="A serene watercolor landscape where a starry midnight sky turns into a soft blush sunrise above a winding path through peaceful green hills"
+                loading="lazy"
+                class="horizon-card__img"
+              />
+              <canvas
+                id="future-atmosphere"
+                class="horizon-card__canvas"
+                aria-hidden="true"
+              ></canvas>
+
+              <!-- Minimalist 2027 calendar emblem floating softly in the starry sky -->
+              <div class="almanac-mark" aria-hidden="true">
+                <svg viewBox="0 0 120 132" class="almanac-mark__svg" fill="none">
+                  <rect
+                    x="10"
+                    y="16"
+                    width="100"
+                    height="106"
+                    rx="10"
+                    fill="rgba(23,24,46,0.34)"
+                    stroke="rgba(255,248,240,0.48)"
+                    stroke-width="1"
+                  />
+                  <!-- Binding rings -->
+                  <line x1="36" y1="9" x2="36" y2="23" stroke="rgba(255,248,240,0.65)" stroke-width="1.5" stroke-linecap="round" />
+                  <line x1="84" y1="9" x2="84" y2="23" stroke="rgba(255,248,240,0.65)" stroke-width="1.5" stroke-linecap="round" />
+                  <!-- Header divider -->
+                  <line x1="22" y1="48" x2="98" y2="48" stroke="rgba(245,214,220,0.32)" stroke-width="0.8" />
+                  <!-- Year -->
+                  <text
+                    x="60"
+                    y="40"
+                    text-anchor="middle"
+                    fill="#FFF8F0"
+                    font-family="Cormorant Garamond, Georgia, serif"
+                    font-size="22"
+                    letter-spacing="4"
+                  >
+                    2027
+                  </text>
+                  <!-- Jan 1 highlight -->
+                  <text
+                    x="60"
+                    y="72"
+                    text-anchor="middle"
+                    fill="#F5D6DC"
+                    font-family="Cormorant Garamond, Georgia, serif"
+                    font-size="11"
+                    letter-spacing="2.4"
+                  >
+                    JAN · 01
+                  </text>
+                  <!-- 12 dots representing 12 new months together (4 x 3) -->
+                  <circle cx="30" cy="86" r="5.4" stroke="rgba(245,214,220,0.78)" stroke-width="0.9" />
+                  <circle cx="30" cy="86" r="2.5" fill="#F5D6DC" />
+                  <circle cx="50" cy="86" r="1.9" fill="rgba(255,248,240,0.52)" />
+                  <circle cx="70" cy="86" r="1.9" fill="rgba(255,248,240,0.52)" />
+                  <circle cx="90" cy="86" r="1.9" fill="rgba(255,248,240,0.52)" />
+
+                  <circle cx="30" cy="99" r="1.9" fill="rgba(255,248,240,0.44)" />
+                  <circle cx="50" cy="99" r="1.9" fill="rgba(255,248,240,0.44)" />
+                  <circle cx="70" cy="99" r="1.9" fill="rgba(255,248,240,0.44)" />
+                  <circle cx="90" cy="99" r="1.9" fill="rgba(255,248,240,0.44)" />
+
+                  <circle cx="30" cy="112" r="1.9" fill="rgba(255,248,240,0.38)" />
+                  <circle cx="50" cy="112" r="1.9" fill="rgba(255,248,240,0.38)" />
+                  <circle cx="70" cy="112" r="1.9" fill="rgba(255,248,240,0.38)" />
+                  <path d="M90 109.2l.85 1.95 1.95.85-1.95.85-.85 1.95-.85-1.95-1.95-.85 1.95-.85.85-1.95Z" fill="#F5D6DC" />
+                </svg>
+              </div>
+            </div>
+          </div>
+
+          <!-- Four hopeful, realistic future chapters -->
+          <div class="future-grid" id="future-grid">
+            <!-- Populated cleanly from config.js -->
+          </div>
+        </section>
+
+        <!-- ----------------------------------------------------------------
+             10. FINAL ENDING
+             ---------------------------------------------------------------- -->
+        <section
+          id="ending"
+          class="ending-section"
+          aria-labelledby="ending-headline"
+        >
+          <canvas
+            id="ending-particles"
+            class="ending-section__canvas"
+            aria-hidden="true"
+          ></canvas>
+
+          <div class="ending-section__content reveal-on-scroll">
+            <div class="ending-section__ornament" aria-hidden="true">
+              <svg viewBox="0 0 120 24" fill="none">
+                <path
+                  d="M4 12h42M74 12h42"
+                  stroke="rgba(245,214,220,0.45)"
+                  stroke-width="0.9"
+                  stroke-linecap="round"
+                />
+                <path
+                  d="M60 18.8s-5.4-3.5-6.7-7.1c-.9-2.6.8-5 3.4-5 1.4 0 2.6.7 3.3 1.8.7-1.1 1.9-1.8 3.3-1.8 2.6 0 4.3 2.4 3.4 5-1.3 3.6-6.7 7.1-6.7 7.1Z"
+                  fill="rgba(245,214,220,0.82)"
+                />
+              </svg>
+            </div>
+
+            <p class="ending-section__message" id="ending-message">
+              [FINAL_PERSONAL_MESSAGE]
+            </p>
+
+            <h2 class="ending-section__headline" id="ending-headline">
+              Happy New Year, my favourite person. ♡
+            </h2>
+
+            <div class="ending-section__signature-block">
+              <span class="ending-section__signoff" id="ending-signoff">
+                With love,
+              </span>
+              <span class="ending-section__signature" id="ending-signature">
+                [MY_NAME]
+              </span>
+            </div>
+
+            <a href="#envelope-stage" class="ending-section__top-link" id="back-to-top-link">
+              Read from the beginning
+            </a>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <!-- ====================================================================
+         POLAROID LIGHTBOX MODAL
+         ==================================================================== -->
+    <div
+      id="photo-lightbox"
+      class="lightbox"
+      role="dialog"
+      aria-modal="true"
+      aria-hidden="true"
+      aria-labelledby="lightbox-caption"
+    >
+      <div class="lightbox__backdrop" data-close-lightbox></div>
+      <div class="lightbox__dialog">
+        <button
+          type="button"
+          class="lightbox__close"
+          id="lightbox-close"
+          aria-label="Close photograph"
+        >
+          ×
+        </button>
+
+        <button
+          type="button"
+          class="lightbox__nav lightbox__nav--prev"
+          id="lightbox-prev"
+          aria-label="Previous memory"
+        >
+          ‹
+        </button>
+
+        <figure class="lightbox__frame">
+          <div class="lightbox__media" id="lightbox-media"></div>
+          <figcaption class="lightbox__meta">
+            <span class="lightbox__date" id="lightbox-date"></span>
+            <p class="lightbox__caption" id="lightbox-caption"></p>
+          </figcaption>
+        </figure>
+
+        <button
+          type="button"
+          class="lightbox__nav lightbox__nav--next"
+          id="lightbox-next"
+          aria-label="Next memory"
+        >
+          ›
+        </button>
+      </div>
+    </div>
+
+    <script src="script.js"></script>
+  </body>
+</html>

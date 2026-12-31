@@ -1,0 +1,13 @@
+Drop your personal memory photos into this folder!
+
+Recommended filenames (you can use any .jpg, .jpeg, .png, or .webp):
+  - memory-1.jpg
+  - memory-2.jpg
+  - memory-3.jpg
+  - memory-4.jpg
+  - favourite.jpg
+
+Tips for best appearance and fast mobile loading:
+  - Keep photos under ~800 KB each (1200–1600 px on the longest side is plenty).
+  - Portrait or 4:5 / square photos sit beautifully inside the Polaroid frames.
+  - Update each photo's `src` field inside `config.js` (at the root folder).

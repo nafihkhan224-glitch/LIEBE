@@ -1,0 +1,14 @@
+Drop a royalty-free or personally owned music file into this folder!
+
+Recommended format:
+  - our-song.mp3 (or .m4a / .ogg)
+
+Then open `config.js` in the project root and set:
+  music: {
+    src: "assets/audio/our-song.mp3",
+    title: "Your song title",
+    ...
+  }
+
+Note: Music never autoplays — it begins only when she chooses to press play.
+The website works beautifully with or without music.
