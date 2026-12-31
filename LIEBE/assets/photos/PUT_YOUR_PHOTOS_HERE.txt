@@ -1,14 +1,48 @@
-Drop your personal photographs into this folder!
+PHOTO UPLOAD GUIDE — OUR STORY, STILL UNFOLDING ♡
 
-2026 Monthly Scrapbook slots (update `src` inside `scrapbook2026.months` in config.js):
-  - jan.jpg, feb.jpg, mar.jpg, apr.jpg, may-story.jpg, jun.jpg,
-    jul.jpg, aug.jpg, sep-1.jpg, sep-2.jpg, oct-mall.jpg,
-    nov-flower.jpg, dec-1.jpg, dec-2.jpg
+Upload only your real photographs into the exact monthly folders below.
+Months without folders (January, April, June, September) have no photo frames on the site.
 
-2027 Love Letter Polaroid Gallery slots (update `src` inside `memories.items` in config.js):
-  - memory-1.jpg, memory-2.jpg, memory-3.jpg, memory-4.jpg, favourite.jpg
+  assets/photos/february/
+    - feb-1.jpg
 
-Tips for best appearance and fast mobile loading:
-  - Keep photos under ~800 KB each (1200–1600 px on the longest side is plenty).
-  - Portrait or 4:5 / square photos sit beautifully inside the Polaroid and scrapbook frames.
-  - Leave any `src` as "" to keep the clean, labelled empty photo frame until you're ready.
+  assets/photos/march/
+    - mar-1.jpg
+
+  assets/photos/may/
+    - may-1.jpg   (displayed in the Instagram-story-style frame)
+    - may-2.jpg
+    - may-3.jpg
+
+  assets/photos/july/
+    - jul-1.jpg
+
+  assets/photos/august/
+    - aug-1.jpg
+    - aug-2.jpg
+    - aug-3.jpg
+
+  assets/photos/october/
+    - oct-1.jpg
+    - oct-2.jpg
+    - oct-3.jpg
+
+  assets/photos/november/
+    - nov-1.jpg
+
+  assets/photos/december/
+    - dec-1.jpg   (featured larger frame)
+    - dec-2.jpg
+    - dec-3.jpg
+    - dec-4.jpg
+    - dec-5.jpg
+    - dec-6.jpg
+    - dec-7.jpg
+
+  Existing Love Letter Polaroid gallery (optional extra slots):
+    - assets/photos/memory-1.jpg ... memory-4.jpg, favourite.jpg
+
+Tips:
+  - Keep each photo under ~800 KB (1200–1600 px on the longest side) for fast mobile loading.
+  - To replace a photo later, overwrite the file with the same filename (or update `src` in `config.js`).
+  - Never worry if a photo isn't uploaded yet: the site displays a clean empty frame instead of a broken image.

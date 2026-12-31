@@ -66,38 +66,52 @@
       </svg>
     </div>
 
-    <!-- Persistent optional background music toggle (never autoplays) -->
-    <button
-      id="music-toggle"
-      class="music-toggle"
-      type="button"
-      aria-pressed="false"
-      aria-label="Play music"
-      title="Play background music"
-    >
-      <span class="music-toggle__icon" aria-hidden="true">
-        <svg
-          class="music-toggle__note"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="1.5"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-        >
-          <path d="M9 18V6l11-2v12" />
-          <circle cx="6.5" cy="18" r="2.5" />
-          <circle cx="17.5" cy="16" r="2.5" />
-        </svg>
-        <span class="music-toggle__bars">
-          <i></i><i></i><i></i>
+    <!-- Persistent optional background music control (never autoplays) -->
+    <div id="music-widget" class="music-widget">
+      <label class="music-volume" id="music-volume-wrap" aria-label="Music volume">
+        <input
+          type="range"
+          id="music-volume"
+          class="music-volume__slider"
+          min="0"
+          max="1"
+          step="0.05"
+          value="0.45"
+          aria-label="Background music volume"
+        />
+      </label>
+      <button
+        id="music-toggle"
+        class="music-toggle"
+        type="button"
+        aria-pressed="false"
+        aria-label="Play music"
+        title="Play background music"
+      >
+        <span class="music-toggle__icon" aria-hidden="true">
+          <svg
+            class="music-toggle__note"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M9 18V6l11-2v12" />
+            <circle cx="6.5" cy="18" r="2.5" />
+            <circle cx="17.5" cy="16" r="2.5" />
+          </svg>
+          <span class="music-toggle__bars">
+            <i></i><i></i><i></i>
+          </span>
         </span>
-      </span>
-      <span class="music-toggle__label" id="music-toggle-label">Play music</span>
-    </button>
+        <span class="music-toggle__label" id="music-toggle-label">Play music</span>
+      </button>
+    </div>
 
-    <!-- Hidden audio element (populated only if music.src is set in config.js) -->
-    <audio id="bg-audio" loop preload="none"></audio>
+    <!-- Hidden audio element (single continuous track across all sections) -->
+    <audio id="bg-audio" loop preload="none" playsinline></audio>
 
     <!-- Subtle non-intrusive toast for optional notices -->
     <div
@@ -520,7 +534,7 @@
                 <div class="envelope__letter-inner">
                   <span class="envelope__letter-date">January 1, 2027</span>
                   <span class="envelope__letter-title" id="envelope-preview-title">
-                    [LETTER_TITLE]
+                    For Fidha, With Love ♡
                   </span>
                   <span class="envelope__letter-rule"></span>
                   <span class="envelope__letter-line"></span>
@@ -691,7 +705,7 @@
                 </div>
 
                 <h2 class="letter-paper__salutation" id="letter-salutation">
-                  [LETTER_TITLE]
+                  For Fidha, With Love ♡
                 </h2>
               </header>
 
@@ -711,7 +725,7 @@
                   [LETTER_CLOSING]
                 </p>
                 <p class="letter-paper__signature" id="letter-signature">
-                  [MY_NAME]
+                  Nafih Khan ♡
                 </p>
               </footer>
             </article>
@@ -896,7 +910,7 @@
                 With love,
               </span>
               <span class="ending-section__signature" id="ending-signature">
-                [MY_NAME]
+                Nafih Khan ♡
               </span>
             </div>
 

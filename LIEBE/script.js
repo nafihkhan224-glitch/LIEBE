@@ -179,6 +179,36 @@
             p.textContent = text;
             body.appendChild(p);
           });
+
+        if (Array.isArray(cfg.letter.sections)) {
+          cfg.letter.sections.forEach((sec) => {
+            const box = document.createElement("div");
+            box.className = "letter-subsection";
+            if (sec.title) {
+              const h3 = document.createElement("h3");
+              h3.className = "letter-subsection__title";
+              h3.textContent = sec.title;
+              box.appendChild(h3);
+            }
+            if (Array.isArray(sec.bullets) && sec.bullets.length > 0) {
+              const ul = document.createElement("ul");
+              ul.className = "letter-promises";
+              sec.bullets.forEach((b) => {
+                const li = document.createElement("li");
+                li.textContent = b;
+                ul.appendChild(li);
+              });
+              box.appendChild(ul);
+            }
+            if (sec.text) {
+              const p = document.createElement("p");
+              p.className = "letter-subsection__text";
+              p.textContent = sec.text;
+              box.appendChild(p);
+            }
+            body.appendChild(box);
+          });
+        }
       }
     }
 
@@ -314,6 +344,7 @@
     entries.forEach((entry, idx) => {
       const card = document.createElement("article");
       card.className = "future-card reveal-on-scroll";
+      if (entry.featured) card.classList.add("future-card--featured");
       card.style.transitionDelay = Math.min(idx * 100, 320) + "ms";
 
       const top = document.createElement("div");
@@ -350,10 +381,11 @@
      2. Polaroid Lightbox Modal
      ------------------------------------------------------------------------ */
   let lightboxIndex = 0;
+  let lightboxItems = null;
   let lastFocusedPolaroid = null;
 
   function updateLightboxContent() {
-    const items = (cfg.memories && cfg.memories.items) || [];
+    const items = lightboxItems || (cfg.memories && cfg.memories.items) || [];
     const item = items[lightboxIndex];
     if (!item) return;
 
@@ -363,31 +395,31 @@
 
     if (media) {
       media.innerHTML = "";
+      const fallbackLabel = item.placeholder || item.filename || "[PHOTO]";
       if (item.src && item.src.trim()) {
         const img = document.createElement("img");
         img.src = item.src.trim();
-        img.alt = item.alt || item.caption || "Memory photograph";
-        img.addEventListener("error", () => {
+        img.alt = item.alt || item.caption || item.label || "Memory photograph";
+        const onFail = () => {
           media.innerHTML = "";
-          media.appendChild(
-            createPlaceholderElement(item.placeholder || "[PHOTO]")
-          );
-        });
+          media.appendChild(createPlaceholderElement(fallbackLabel));
+        };
+        img.addEventListener("error", onFail);
         media.appendChild(img);
+        if (img.complete && img.naturalWidth === 0) onFail();
       } else {
-        media.appendChild(
-          createPlaceholderElement(item.placeholder || "[PHOTO]")
-        );
+        media.appendChild(createPlaceholderElement(fallbackLabel));
       }
     }
 
-    if (dateEl) dateEl.textContent = item.date || "";
-    if (captionEl) captionEl.textContent = item.caption || "";
+    if (dateEl) dateEl.textContent = item.date || item.folder || "";
+    if (captionEl) captionEl.textContent = item.caption || item.label || "";
   }
 
-  function openLightbox(index, triggerEl) {
+  function openLightbox(index, triggerEl, customItems) {
     const lb = $("photo-lightbox");
     if (!lb) return;
+    lightboxItems = Array.isArray(customItems) ? customItems : null;
     lightboxIndex = index;
     lastFocusedPolaroid = triggerEl || document.activeElement;
     updateLightboxContent();
@@ -404,13 +436,14 @@
     lb.classList.remove("is-open");
     lb.setAttribute("aria-hidden", "true");
     document.body.style.overflow = "";
+    lightboxItems = null;
     if (lastFocusedPolaroid && typeof lastFocusedPolaroid.focus === "function") {
       lastFocusedPolaroid.focus();
     }
   }
 
   function stepLightbox(delta) {
-    const items = (cfg.memories && cfg.memories.items) || [];
+    const items = lightboxItems || (cfg.memories && cfg.memories.items) || [];
     if (!items.length) return;
     lightboxIndex = (lightboxIndex + delta + items.length) % items.length;
     updateLightboxContent();
@@ -1116,10 +1149,12 @@
 
   function updateSurfaceThemes() {
     const toggle = $("music-toggle");
+    const widget = $("music-widget");
     if (toggle) {
       const rect = toggle.getBoundingClientRect();
       const overDark = isPointOverDarkSurface(rect.top + rect.height / 2);
       toggle.classList.toggle("is-on-dark", overDark);
+      if (widget) widget.classList.toggle("is-on-dark", overDark);
     }
   }
 
@@ -1284,6 +1319,8 @@
      ------------------------------------------------------------------------ */
   function initMusicToggle() {
     const toggle = $("music-toggle");
+    const widget = $("music-widget");
+    const volSlider = $("music-volume");
     const audio = $("bg-audio");
     const label = $("music-toggle-label");
     if (!toggle || !audio) return;
@@ -1294,11 +1331,25 @@
     const pauseLabel = musicCfg.pauseLabel || "Pause music";
     const missingHint =
       musicCfg.missingHint ||
-      "Add an audio file to assets/audio/ and set music.src in config.js";
+      "Add your MP3 file at assets/music/background-music.mp3 to play music here.";
 
+    let targetVolume =
+      typeof musicCfg.defaultVolume === "number" ? musicCfg.defaultVolume : 0.45;
     let isPlaying = false;
     let fadeTimer = null;
     let hasError = false;
+
+    if (volSlider) {
+      volSlider.value = String(targetVolume);
+      volSlider.addEventListener("input", () => {
+        targetVolume = Math.max(0, Math.min(1, parseFloat(volSlider.value)));
+        if (fadeTimer) {
+          clearInterval(fadeTimer);
+          fadeTimer = null;
+        }
+        if (isPlaying) audio.volume = targetVolume;
+      });
+    }
 
     if (src) {
       audio.src = src;
@@ -1312,6 +1363,7 @@
     function setPlayingUI(playing) {
       isPlaying = playing;
       toggle.classList.toggle("is-playing", playing);
+      if (widget) widget.classList.toggle("is-playing", playing);
       toggle.setAttribute("aria-pressed", String(playing));
       const text = playing ? pauseLabel : playLabel;
       toggle.setAttribute("aria-label", text);
@@ -1351,7 +1403,7 @@
           playPromise
             .then(() => {
               setPlayingUI(true);
-              fadeVolume(0.45);
+              fadeVolume(targetVolume);
             })
             .catch(() => {
               showToast(missingHint);
@@ -1359,7 +1411,7 @@
             });
         } else {
           setPlayingUI(true);
-          fadeVolume(0.45);
+          fadeVolume(targetVolume);
         }
       } else {
         fadeVolume(0, () => {
@@ -1600,10 +1652,17 @@
     track.innerHTML = "";
     if (pillsWrap) pillsWrap.innerHTML = "";
 
-    function makeMonthPhotoEl(photo) {
+    function makeMonthPhotoEl(photo, photoIdx, monthPhotos, monthTitle) {
       const fig = document.createElement("figure");
       fig.className = "month-photo";
       if (photo.style === "story") fig.classList.add("month-photo--story");
+      if (photo.featured) fig.classList.add("month-photo--hero");
+      fig.setAttribute("role", "button");
+      fig.setAttribute("tabindex", "0");
+      fig.setAttribute(
+        "aria-label",
+        "Enlarge photo: " + (photo.label || photo.filename || monthTitle)
+      );
 
       const frame = document.createElement("div");
       frame.className = "month-photo__frame";
@@ -1633,8 +1692,17 @@
         );
         const code = document.createElement("span");
         code.className = "month-photo__placeholder-code";
-        code.textContent = photo.placeholder || "[PHOTO]";
+        code.textContent = photo.filename || photo.placeholder || "photo.jpg";
         frame.appendChild(code);
+        if (photo.folder) {
+          const hint = document.createElement("span");
+          hint.className = "month-photo__hint";
+          hint.textContent = photo.folder;
+          frame.appendChild(hint);
+        }
+        requestAnimationFrame(() => {
+          if (typeof syncViewportHeight === "function") syncViewportHeight();
+        });
       };
 
       if (photo.src && photo.src.trim()) {
@@ -1646,6 +1714,7 @@
         img.addEventListener("load", syncViewportHeight);
         img.addEventListener("error", addPlaceholder);
         frame.appendChild(img);
+        if (img.complete && img.naturalWidth === 0) addPlaceholder();
       } else {
         addPlaceholder();
       }
@@ -1657,6 +1726,27 @@
         cap.textContent = photo.label;
         fig.appendChild(cap);
       }
+
+      const openMonthPhoto = () => {
+        const lbSet = monthPhotos.map((p) => ({
+          src: p.src,
+          alt: p.alt,
+          filename: p.filename,
+          placeholder: p.filename || p.placeholder,
+          folder: p.folder || "",
+          label: p.label || "",
+          date: monthTitle,
+        }));
+        openLightbox(photoIdx, fig, lbSet);
+      };
+      fig.addEventListener("click", openMonthPhoto);
+      fig.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          openMonthPhoto();
+        }
+      });
+
       return fig;
     }
 
@@ -1672,9 +1762,6 @@
       btn.addEventListener("click", () => goToPage(idx, false));
       pillsWrap.appendChild(btn);
     }
-
-    const noteTilts = ["-1.4deg", "1.1deg", "-0.9deg"];
-    const tapeRots = ["-2deg", "2.5deg", "-1.5deg"];
 
     months.forEach((m, idx) => {
       createPill(
@@ -1711,52 +1798,66 @@
       header.appendChild(title);
       sheet.appendChild(header);
 
-      // Two-column layout: Sticky notes + Decorative sticker / Photo placeholders
+      // Dynamic layout: no-photo months, standard photo months, December 7-photo gallery
+      const monthPhotos = Array.isArray(m.photos) ? m.photos : [];
+      const hasPhotos = monthPhotos.length > 0;
+      const isSevenGallery = m.layout === "featured-gallery" || monthPhotos.length === 7;
+
       const layout = document.createElement("div");
       layout.className = "journal-layout";
+      if (!hasPhotos) {
+        layout.classList.add("journal-layout--text-only");
+      } else if (isSevenGallery) {
+        layout.classList.add("journal-layout--featured-gallery");
+      }
+
+      // ONE cohesive diary-style sticky note per month (no "Memory 1/2/3" labels)
+      const note = document.createElement("div");
+      note.className = "sticky-note diary-note";
+      note.setAttribute("data-tone", m.noteTone || m.themeColor || "cream");
+      note.setAttribute("role", "button");
+      note.setAttribute("tabindex", "0");
+      note.style.setProperty("--note-tilt", idx % 2 === 0 ? "-0.8deg" : "0.7deg");
+      note.style.setProperty("--note-tape", idx % 2 === 0 ? "-1.5deg" : "1.8deg");
+
+      const entriesList = document.createElement("ul");
+      entriesList.className = "diary-note__entries";
+      const entriesSource = Array.isArray(m.entries) ? m.entries : m.notes || [];
+      entriesSource.forEach((entry) => {
+        const li = document.createElement("li");
+        li.className = "diary-note__entry";
+        if (entry.date) {
+          const badge = document.createElement("span");
+          badge.className = "diary-note__date";
+          badge.textContent = entry.date;
+          li.appendChild(badge);
+        }
+        li.appendChild(document.createTextNode(entry.text || ""));
+        entriesList.appendChild(li);
+      });
+      note.appendChild(entriesList);
+
+      const sign = document.createElement("div");
+      sign.className = "diary-note__sign";
+      sign.setAttribute("aria-hidden", "true");
+      sign.textContent = "♡";
+      note.appendChild(sign);
+
+      attachHeartBurst(note);
+      note.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          const r = note.getBoundingClientRect();
+          spawnNoteHearts(r.left + r.width / 2, r.top + r.height / 2, 5);
+        }
+      });
 
       const notesCol = document.createElement("div");
       notesCol.className = "journal-notes";
-      (m.notes || []).forEach((n, ni) => {
-        const note = document.createElement("div");
-        note.className = "sticky-note";
-        note.setAttribute("data-tone", n.tone || "cream");
-        note.setAttribute("role", "button");
-        note.setAttribute("tabindex", "0");
-        note.style.setProperty("--note-tilt", noteTilts[ni % noteTilts.length]);
-        note.style.setProperty("--note-tape", tapeRots[ni % tapeRots.length]);
-
-        const meta = document.createElement("div");
-        meta.className = "sticky-note__meta";
-        const lbl = document.createElement("span");
-        lbl.className = "sticky-note__label";
-        lbl.textContent = n.label || "Memory " + (ni + 1);
-        const hrt = document.createElement("span");
-        hrt.className = "sticky-note__heart";
-        hrt.textContent = "♡";
-        hrt.setAttribute("aria-hidden", "true");
-        meta.appendChild(lbl);
-        meta.appendChild(hrt);
-
-        const body = document.createElement("p");
-        body.className = "sticky-note__text";
-        body.textContent = n.text;
-
-        note.appendChild(meta);
-        note.appendChild(body);
-        attachHeartBurst(note);
-        note.addEventListener("keydown", (e) => {
-          if (e.key === "Enter" || e.key === " ") {
-            e.preventDefault();
-            const r = note.getBoundingClientRect();
-            spawnNoteHearts(r.left + r.width / 2, r.top + r.height / 2, 5);
-          }
-        });
-        notesCol.appendChild(note);
-      });
+      notesCol.appendChild(note);
       layout.appendChild(notesCol);
 
-      // Visual column (bespoke inline SVG sticker + labelled empty photo frames)
+      // Visual column (bespoke SVG sticker + photo frames ONLY when month has photos)
       const visCol = document.createElement("div");
       visCol.className = "journal-visuals";
 
@@ -1771,10 +1872,28 @@
       stickerCard.appendChild(stickerCap);
       visCol.appendChild(stickerCard);
 
-      if (Array.isArray(m.photos) && m.photos.length > 0) {
+      if (hasPhotos) {
+        if (isSevenGallery && m.galleryCaption) {
+          const gHead = document.createElement("div");
+          gHead.className = "december-gallery-head";
+          const gCap = document.createElement("p");
+          gCap.className = "december-gallery-caption";
+          gCap.textContent = m.galleryCaption;
+          gHead.appendChild(gCap);
+          visCol.appendChild(gHead);
+        }
+
         const photosWrap = document.createElement("div");
         photosWrap.className = "month-photos";
-        m.photos.forEach((p) => photosWrap.appendChild(makeMonthPhotoEl(p)));
+        if (monthPhotos.length === 1) photosWrap.classList.add("month-photos--one");
+        if (monthPhotos.length === 3) photosWrap.classList.add("month-photos--three");
+        if (monthPhotos.length === 7) photosWrap.classList.add("month-photos--seven");
+
+        monthPhotos.forEach((p, pIdx) =>
+          photosWrap.appendChild(
+            makeMonthPhotoEl(p, pIdx, monthPhotos, m.month + " 2026")
+          )
+        );
         visCol.appendChild(photosWrap);
       }
 

@@ -1,0 +1,11 @@
+Drop your romantic background music file into this folder as:
+
+  background-music.mp3
+
+Supported formats: .mp3 (recommended for all mobile and desktop browsers), .m4a, or .ogg.
+(If you use a different filename, update `music.src` in `config.js` at the root folder.)
+
+Note:
+  - Music never autoplays. It plays only after Fidha taps the music button.
+  - One single track plays continuously without restarting as she moves between sections.
+  - Use a personally owned or royalty-free audio file.
