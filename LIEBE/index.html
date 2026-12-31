@@ -364,6 +364,58 @@
       </section>
 
       <!-- ------------------------------------------------------------------
+           2b. NEW YEAR 2027 WELCOME (Shown only after countdown finishes)
+           ------------------------------------------------------------------ -->
+      <section
+        id="new-year-welcome"
+        class="ny-welcome"
+        aria-labelledby="ny-welcome-heading"
+      >
+        <img
+          src="assets/new-year-sky.jpg"
+          alt=""
+          class="ny-welcome__bg"
+          aria-hidden="true"
+        />
+        <div class="ny-welcome__scrim" aria-hidden="true"></div>
+        <canvas
+          id="ny-sky-canvas"
+          class="ny-welcome__canvas"
+          aria-hidden="true"
+        ></canvas>
+
+        <div class="ny-welcome__content reveal-on-scroll">
+          <div class="ny-welcome__ornament" aria-hidden="true">
+            <span></span><i>✦</i><span></span>
+          </div>
+
+          <h2 class="ny-welcome__heading" id="ny-welcome-heading">
+            Hello, 2027 ✨
+          </h2>
+
+          <p class="ny-welcome__dedication" id="ny-welcome-dedication">
+            To my favourite person, Fida. ♡
+          </p>
+
+          <div class="ny-welcome__body" id="ny-welcome-body">
+            <!-- Populated cleanly from config.js -->
+          </div>
+
+          <p class="ny-welcome__closing" id="ny-welcome-closing">
+            Here's to another chapter of us. ♡
+          </p>
+
+          <button
+            type="button"
+            class="ny-welcome__btn"
+            id="ny-enter-btn"
+          >
+            Revisit Our 2026 Memories →
+          </button>
+        </div>
+      </section>
+
+      <!-- ------------------------------------------------------------------
            3. 2026 SCRAPBOOK (12 Months + Final Page)
            ------------------------------------------------------------------ -->
       <section
@@ -934,6 +986,14 @@
               </span>
             </div>
 
+            <button
+              type="button"
+              class="ending-section__finale-btn"
+              id="one-last-thing-btn"
+            >
+              One Last Little Thing ♡
+            </button>
+
             <a href="#intro" class="ending-section__top-link" id="back-to-top-link">
               Read from the beginning
             </a>
@@ -989,6 +1049,138 @@
         >
           ›
         </button>
+      </div>
+    </div>
+
+    <!-- ====================================================================
+         FINAL QUIET CLOSING SCREEN (Opened via "One Last Little Thing ♡")
+         ==================================================================== -->
+    <section
+      id="final-closing"
+      class="final-closing"
+      aria-hidden="true"
+      aria-label="Closing screen"
+    >
+      <canvas id="closing-stars" class="final-closing__canvas" aria-hidden="true"></canvas>
+      <div class="final-closing__glow" aria-hidden="true"></div>
+
+      <div class="final-closing__content">
+        <span class="final-closing__year" id="closing-year">2027</span>
+
+        <div class="final-closing__hearts" aria-hidden="true">
+          <svg viewBox="0 0 64 36" fill="none">
+            <path
+              class="fc-heart fc-heart--left"
+              d="M23 30.5s-11.2-7-13.6-14C7.5 11.2 10.6 6.4 16 6.4c2.8 0 5.3 1.4 7 3.7 1.7-2.3 4.2-3.7 7-3.7 5.4 0 8.5 4.8 6.6 10.1-2.4 7-13.6 14-13.6 14Z"
+              fill="rgba(245,214,220,0.88)"
+            />
+            <path
+              class="fc-heart fc-heart--right"
+              d="M44 26s-7.4-4.7-9-9.3c-1.2-3.5.8-6.7 4.4-6.7 1.9 0 3.5.9 4.6 2.5 1.1-1.6 2.7-2.5 4.6-2.5 3.6 0 5.6 3.2 4.4 6.7-1.6 4.6-9 9.3-9 9.3Z"
+              fill="rgba(255,248,240,0.72)"
+              stroke="rgba(245,214,220,0.5)"
+              stroke-width="0.9"
+            />
+          </svg>
+        </div>
+
+        <p class="final-closing__line1" id="closing-line-1">
+          Our story doesn't end here.
+        </p>
+        <p class="final-closing__line2" id="closing-line-2">
+          This is only another beginning.
+        </p>
+
+        <button
+          type="button"
+          class="final-closing__back"
+          id="closing-back-btn"
+        >
+          Back to our letter
+        </button>
+      </div>
+
+      <!-- Secret white heart & tiny stars button in the bottom-left corner -->
+      <button
+        type="button"
+        id="secret-heart-btn"
+        class="secret-heart-btn"
+        tabindex="-1"
+        aria-hidden="true"
+      >
+        <svg viewBox="0 0 54 54" fill="none" class="secret-heart-btn__svg">
+          <path
+            class="sh-star sh-star--1"
+            d="M12 12l1 2.7 2.7 1-2.7 1-1 2.7-1-2.7-2.7-1 2.7-1 1-2.7Z"
+            fill="#FFF8F0"
+          />
+          <path
+            class="sh-star sh-star--2"
+            d="M42 10l.8 2.1 2.1.8-2.1.8-.8 2.1-.8-2.1-2.1-.8 2.1-.8.8-2.1Z"
+            fill="#F5D6DC"
+          />
+          <path
+            class="sh-star sh-star--3"
+            d="M45 34l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7.7-1.8Z"
+            fill="#FFF8F0"
+          />
+          <circle class="sh-star sh-star--4" cx="10" cy="36" r="1.3" fill="#F5D6DC" />
+          <path
+            class="sh-heart"
+            d="M27 39.2s-10.4-6.6-12.7-13.2c-1.7-4.9 1.1-9.4 6.1-9.4 2.6 0 4.9 1.3 6.6 3.5 1.7-2.2 4-3.5 6.6-3.5 5 0 7.8 4.5 6.1 9.4-2.3 6.6-12.7 13.2-12.7 13.2Z"
+            fill="#FFF8F0"
+          />
+        </svg>
+      </button>
+    </section>
+
+    <!-- ====================================================================
+         HIDDEN OUTER-SPACE SURPRISE OVERLAY (Opened via bottom-left white heart)
+         ==================================================================== -->
+    <div
+      id="secret-surprise"
+      class="surprise"
+      role="dialog"
+      aria-modal="true"
+      aria-hidden="true"
+      aria-labelledby="surprise-line-1"
+    >
+      <div class="surprise__backdrop" data-close-surprise></div>
+
+      <div class="surprise__card">
+        <img
+          src="assets/galaxy-sky.jpg"
+          alt=""
+          class="surprise__bg"
+          loading="lazy"
+          aria-hidden="true"
+        />
+        <div class="surprise__scrim" aria-hidden="true"></div>
+
+        <button
+          type="button"
+          class="surprise__close"
+          id="surprise-close"
+          aria-label="Close secret message"
+        >
+          ×
+        </button>
+
+        <div class="surprise__decor" aria-hidden="true">
+          <span>✦</span><i>♡</i><span>✦</span>
+        </div>
+
+        <p class="surprise__message" id="surprise-line-1">
+          If I could choose one person to share a thousand little moments with, and to love for a lifetime, I would still choose you.
+        </p>
+
+        <p class="surprise__signature" id="surprise-line-2">
+          Always you, Fida. ♡
+        </p>
+
+        <div class="surprise__footer-stars" aria-hidden="true">
+          · &nbsp; ✦ &nbsp; ♡ &nbsp; ✦ &nbsp; ·
+        </div>
       </div>
     </div>
 

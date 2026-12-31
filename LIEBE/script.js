@@ -233,6 +233,7 @@
       setText("ending-headline", cfg.ending.headline);
       setText("ending-signoff", cfg.ending.signoffPrefix);
       setText("ending-signature", cfg.ending.signature);
+      setText("one-last-thing-btn", cfg.ending.oneLastThingLabel);
       setText("back-to-top-link", cfg.ending.backToTopLabel);
     }
 
@@ -683,13 +684,21 @@
 
       setTimeout(() => {
         root.setAttribute("data-app-state", "unlocked");
-        setMetaTheme("#FFF8F0");
+        setMetaTheme("#17182E");
         if (gate) {
           gate.style.display = "flex";
           gate.classList.add("is-fading-out");
         }
+        const nyWelcome = $("new-year-welcome");
+        if (nyWelcome) {
+          const reveals = nyWelcome.querySelectorAll(".reveal-on-scroll");
+          reveals.forEach((el) => el.classList.add("is-visible"));
+          const nyTop = nyWelcome.getBoundingClientRect().top + window.scrollY;
+          window.scrollTo({ top: nyTop, behavior: "instant" });
+        }
         updateSurfaceThemes();
         refreshScrollObserver();
+        initNewYearSkyCanvas();
         if (typeof window.__syncScrapbookHeight === "function") {
           setTimeout(window.__syncScrapbookHeight, 80);
         }
@@ -1136,8 +1145,17 @@
 
   function isPointOverDarkSurface(y) {
     if (root.getAttribute("data-app-state") === "locked") return true;
+    const fc = $("final-closing");
+    if (fc && fc.classList.contains("is-open")) return true;
+    const sur = $("secret-surprise");
+    if (sur && sur.classList.contains("is-open")) return true;
     const lb = $("photo-lightbox");
     if (lb && lb.classList.contains("is-open")) return true;
+    const ny = $("new-year-welcome");
+    if (ny) {
+      const rect = ny.getBoundingClientRect();
+      if (y >= rect.top && y <= rect.bottom) return true;
+    }
     const ending = $("ending");
     if (ending) {
       const rect = ending.getBoundingClientRect();
@@ -1250,7 +1268,10 @@
           if (cursor) {
             cursor.classList.toggle("is-on-dark", isPointOverDarkSurface(mouseY));
             const target = e.target;
-            const isSecret = target && target.id === "secret-preview-star";
+            const isSecret =
+              target &&
+              typeof target.closest === "function" &&
+              Boolean(target.closest("#secret-preview-star, #secret-heart-btn"));
             const interactive =
               !isSecret &&
               target &&
@@ -1290,7 +1311,13 @@
       window.addEventListener(
         "pointerdown",
         (e) => {
-          if (e.target && e.target.id === "secret-preview-star") return;
+          if (
+            e.target &&
+            typeof e.target.closest === "function" &&
+            e.target.closest("#secret-preview-star, #secret-heart-btn")
+          ) {
+            return;
+          }
           const count = 4;
           for (let i = 0; i < count; i++) {
             setTimeout(() => {
@@ -2344,13 +2371,325 @@
   }
 
   /* ------------------------------------------------------------------------
+     9f. New Year 2027 Welcome & Subtle Distant Sky Firework Sparkles
+     ------------------------------------------------------------------------ */
+  let nySkyStarted = false;
+
+  function initNewYearSkyCanvas() {
+    if (nySkyStarted) return;
+    const canvas = $("ny-sky-canvas");
+    if (!canvas) return;
+    nySkyStarted = true;
+
+    let dims = fitCanvas(canvas);
+    let visible = false;
+    let rafId = null;
+    let nextBurstAt = 900;
+    const sparks = [];
+
+    const twinkleStars = Array.from({ length: 42 }, () => ({
+      x: Math.random(),
+      y: Math.random() * 0.78,
+      r: 0.7 + Math.random() * 1.4,
+      sparkle: Math.random() < 0.25,
+      speed: 0.001 + Math.random() * 0.0018,
+      phase: Math.random() * Math.PI * 2,
+      color: Math.random() < 0.25 ? "#F5D6DC" : "#FFF8F0",
+    }));
+
+    function spawnDistantBurst() {
+      const cx = (0.14 + Math.random() * 0.72) * dims.w;
+      const cy = (0.68 + Math.random() * 0.18) * dims.h;
+      const colors = ["#FBE4C7", "#F5D6DC", "#FFF8F0", "#E9C79E"];
+      const c = colors[Math.floor(Math.random() * colors.length)];
+      const count = 16;
+      for (let i = 0; i < count; i++) {
+        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.18;
+        const speed = 0.45 + Math.random() * 0.85;
+        sparks.push({
+          x: cx,
+          y: cy,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 0.12,
+          color: c,
+          life: 0,
+          decay: 0.008 + Math.random() * 0.005,
+          r: 0.9 + Math.random() * 1.1,
+        });
+      }
+    }
+
+    window.addEventListener(
+      "resize",
+      () => {
+        dims = fitCanvas(canvas);
+      },
+      { passive: true }
+    );
+
+    function frame(t) {
+      if (!visible) {
+        rafId = null;
+        return;
+      }
+      const { ctx, w, h } = dims;
+      ctx.clearRect(0, 0, w, h);
+
+      // Gentle twinkling stars
+      for (let i = 0; i < twinkleStars.length; i++) {
+        const s = twinkleStars[i];
+        const a = 0.22 + 0.62 * (0.5 + 0.5 * Math.sin(t * s.speed + s.phase));
+        if (s.sparkle) {
+          drawFourPointStar(ctx, s.x * w, s.y * h, s.r * 2.1, s.color, a);
+        } else {
+          ctx.globalAlpha = a;
+          ctx.fillStyle = s.color;
+          ctx.beginPath();
+          ctx.arc(s.x * w, s.y * h, s.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      // Soft, slow distant celebratory sparkles along the horizon
+      if (!prefersReducedMotion) {
+        if (t >= nextBurstAt && sparks.length < 40) {
+          spawnDistantBurst();
+          nextBurstAt = t + 2600 + Math.random() * 2400;
+        }
+        for (let i = sparks.length - 1; i >= 0; i--) {
+          const p = sparks[i];
+          p.life += p.decay;
+          if (p.life >= 1) {
+            sparks.splice(i, 1);
+            continue;
+          }
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.008;
+          p.vx *= 0.985;
+          const fade = Math.sin((1 - p.life) * Math.PI * 0.5) * 0.72;
+          ctx.globalAlpha = Math.max(0, fade);
+          ctx.fillStyle = p.color;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+        rafId = requestAnimationFrame(frame);
+      }
+    }
+
+    if ("IntersectionObserver" in window) {
+      const obs = new IntersectionObserver(
+        (entries) => {
+          visible = entries[0].isIntersecting;
+          if (visible && !rafId) {
+            dims = fitCanvas(canvas);
+            rafId = requestAnimationFrame(frame);
+          }
+        },
+        { threshold: 0.05 }
+      );
+      obs.observe(canvas);
+    } else {
+      visible = true;
+      rafId = requestAnimationFrame(frame);
+    }
+  }
+
+  function initNewYearWelcome() {
+    const ny = cfg.newYearWelcome;
+    if (!ny) return;
+
+    setText("ny-welcome-heading", ny.heading);
+    setText("ny-welcome-dedication", ny.dedication);
+    setText("ny-welcome-closing", ny.closingLine);
+    setText("ny-enter-btn", ny.buttonLabel);
+
+    const body = $("ny-welcome-body");
+    if (body && Array.isArray(ny.paragraphs)) {
+      body.innerHTML = "";
+      ny.paragraphs.forEach((text) => {
+        const p = document.createElement("p");
+        p.textContent = text;
+        body.appendChild(p);
+      });
+    }
+
+    const enterBtn = $("ny-enter-btn");
+    if (enterBtn) {
+      enterBtn.addEventListener("click", () => {
+        const scrapbook = $("scrapbook-2026");
+        if (scrapbook) {
+          scrapbook.scrollIntoView({
+            behavior: prefersReducedMotion ? "auto" : "smooth",
+            block: "start",
+          });
+          if (typeof window.__syncScrapbookHeight === "function") {
+            setTimeout(window.__syncScrapbookHeight, 250);
+          }
+        }
+      });
+    }
+
+    if (root.getAttribute("data-app-state") === "unlocked") {
+      initNewYearSkyCanvas();
+    }
+  }
+
+  /* ------------------------------------------------------------------------
+     9g. Final Quiet Closing Screen & Hidden Outer-Space Surprise
+     ------------------------------------------------------------------------ */
+  function initClosingAndSurprise() {
+    const finaleBtn = $("one-last-thing-btn");
+    const closing = $("final-closing");
+    const closingBack = $("closing-back-btn");
+    const closingCanvas = $("closing-stars");
+    const secretBtn = $("secret-heart-btn");
+    const surprise = $("secret-surprise");
+    const surpriseClose = $("surprise-close");
+    if (!closing) return;
+
+    if (cfg.closingScreen) {
+      setText("closing-year", cfg.closingScreen.year);
+      setText("closing-line-1", cfg.closingScreen.line1);
+      setText("closing-line-2", cfg.closingScreen.line2);
+      setText("closing-back-btn", cfg.closingScreen.backLabel);
+    }
+
+    if (cfg.secretSurprise) {
+      setText("surprise-line-1", cfg.secretSurprise.line1);
+      setText("surprise-line-2", cfg.secretSurprise.line2);
+    }
+
+    let starsRaf = null;
+    let starsActive = false;
+    let starsDims = null;
+    let stars = [];
+
+    function startClosingStars() {
+      if (!closingCanvas || starsActive) return;
+      starsActive = true;
+      starsDims = fitCanvas(closingCanvas);
+      const count = Math.min(95, Math.round((starsDims.w * starsDims.h) / 11000));
+      stars = Array.from({ length: count }, () => ({
+        x: Math.random() * starsDims.w,
+        y: Math.random() * starsDims.h,
+        r: 0.65 + Math.random() * 1.45,
+        sparkle: Math.random() < 0.2,
+        phase: Math.random() * Math.PI * 2,
+        speed: 0.0009 + Math.random() * 0.0018,
+        color: Math.random() < 0.28 ? "#F5D6DC" : "#FFF8F0",
+      }));
+
+      function frame(t) {
+        if (!starsActive) return;
+        const { ctx, w, h } = starsDims;
+        ctx.clearRect(0, 0, w, h);
+        for (let i = 0; i < stars.length; i++) {
+          const s = stars[i];
+          const a = prefersReducedMotion
+            ? 0.65
+            : 0.22 + 0.65 * (0.5 + 0.5 * Math.sin(t * s.speed + s.phase));
+          if (s.sparkle) {
+            drawFourPointStar(ctx, s.x, s.y, s.r * 2.1, s.color, a);
+          } else {
+            ctx.globalAlpha = a;
+            ctx.fillStyle = s.color;
+            ctx.beginPath();
+            ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+        ctx.globalAlpha = 1;
+        if (!prefersReducedMotion) starsRaf = requestAnimationFrame(frame);
+      }
+      starsRaf = requestAnimationFrame(frame);
+    }
+
+    function stopClosingStars() {
+      starsActive = false;
+      if (starsRaf) cancelAnimationFrame(starsRaf);
+      starsRaf = null;
+    }
+
+    window.addEventListener(
+      "resize",
+      () => {
+        if (starsActive && closingCanvas) starsDims = fitCanvas(closingCanvas);
+      },
+      { passive: true }
+    );
+
+    function openClosing() {
+      closing.classList.add("is-open");
+      closing.setAttribute("aria-hidden", "false");
+      document.body.style.overflow = "hidden";
+      setMetaTheme("#0C0E21");
+      startClosingStars();
+      updateSurfaceThemes();
+    }
+
+    function closeClosing() {
+      closeSurprise();
+      closing.classList.remove("is-open");
+      closing.setAttribute("aria-hidden", "true");
+      document.body.style.overflow = "";
+      stopClosingStars();
+      updateSurfaceThemes();
+    }
+
+    function openSurprise() {
+      if (!surprise) return;
+      surprise.classList.add("is-open");
+      surprise.setAttribute("aria-hidden", "false");
+      updateSurfaceThemes();
+      if (surpriseClose) surpriseClose.focus();
+    }
+
+    function closeSurprise() {
+      if (!surprise || !surprise.classList.contains("is-open")) return;
+      surprise.classList.remove("is-open");
+      surprise.setAttribute("aria-hidden", "true");
+      updateSurfaceThemes();
+    }
+
+    if (finaleBtn) finaleBtn.addEventListener("click", openClosing);
+    if (closingBack) closingBack.addEventListener("click", closeClosing);
+
+    if (secretBtn) {
+      secretBtn.addEventListener("pointerdown", (e) => e.stopPropagation());
+      secretBtn.addEventListener("click", (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        openSurprise();
+      });
+    }
+
+    if (surpriseClose) surpriseClose.addEventListener("click", closeSurprise);
+    if (surprise) {
+      surprise.querySelectorAll("[data-close-surprise]").forEach((el) => {
+        el.addEventListener("click", closeSurprise);
+      });
+    }
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && surprise && surprise.classList.contains("is-open")) {
+        closeSurprise();
+      }
+    });
+  }
+
+  /* ------------------------------------------------------------------------
      Boot
      ------------------------------------------------------------------------ */
   hydrateContent();
+  initNewYearWelcome();
   initScrapbook2026();
   initReminders();
   initLightbox();
   initEnvelope();
+  initClosingAndSurprise();
   initMusicToggle();
   initCursorAndParticles();
   initCountdownGate();

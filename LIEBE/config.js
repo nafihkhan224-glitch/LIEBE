@@ -44,6 +44,21 @@ window.LOVE_LETTER_CONFIG = {
   },
 
   // --------------------------------------------------------------------------
+  // 1b. NEW YEAR 2027 WELCOME (Shown only after the countdown finishes)
+  // --------------------------------------------------------------------------
+  newYearWelcome: {
+    heading: "Hello, 2027 ✨",
+    dedication: "To my favourite person, Fida. ♡",
+    paragraphs: [
+      "Another year begins, and one of the sweetest things about it is having you in my life.",
+      "I hope this year brings you happiness, beautiful opportunities, confidence in your dreams and countless reasons to smile.",
+      "To more conversations, little adventures, shared dreams and beautiful memories together.",
+    ],
+    closingLine: "Here's to another chapter of us. ♡",
+    buttonLabel: "Revisit Our 2026 Memories →",
+  },
+
+  // --------------------------------------------------------------------------
   // 2. 2026 SCRAPBOOK (12 MONTHLY PAGES + FINAL PAGE)
   // --------------------------------------------------------------------------
   // Upload real photographs into the matching folders inside "assets/photos/".
@@ -101,7 +116,7 @@ window.LOVE_LETTER_CONFIG = {
             src: "assets/photos/february/WhatsApp Image 2026-12-31 at 18.44.04.jpeg",
             filename: "WhatsApp Image 2026-12-31 at 18.44.04.jpeg",
             folder: "assets/photos/february/",
-            label: "The first message",
+            label: "",
             alt: "February memory photograph",
           },
         ],
@@ -136,7 +151,7 @@ window.LOVE_LETTER_CONFIG = {
             src: "assets/photos/march/WhatsApp Image 2026-12-31 at 18.46.53.jpeg",
             filename: "WhatsApp Image 2026-12-31 at 18.46.53.jpeg",
             folder: "assets/photos/march/",
-            label: "March memories",
+            label: "",
             alt: "March memory photograph",
           },
         ],
@@ -198,7 +213,7 @@ window.LOVE_LETTER_CONFIG = {
             src: "assets/photos/may/WhatsApp Image 2026-12-31 at 18.50.49.jpeg",
             filename: "WhatsApp Image 2026-12-31 at 18.50.49.jpeg",
             folder: "assets/photos/may/",
-            label: "Saved story moment",
+            label: "",
             alt: "May Instagram story memory",
             style: "story",
           },
@@ -206,14 +221,14 @@ window.LOVE_LETTER_CONFIG = {
             src: "assets/photos/may/WhatsApp Image 2026-12-31 at 18.48.51.jpeg",
             filename: "WhatsApp Image 2026-12-31 at 18.48.51.jpeg",
             folder: "assets/photos/may/",
-            label: "Perunnal memories",
+            label: "",
             alt: "May memory photograph 2",
           },
           {
             src: "assets/photos/may/WhatsApp Image 2026-12-31 at 19.51.00.jpeg",
             filename: "WhatsApp Image 2026-12-31 at 19.51.00.jpeg",
             folder: "assets/photos/may/",
-            label: "Little details",
+            label: "",
             alt: "May memory photograph 3",
           },
         ],
@@ -274,7 +289,7 @@ window.LOVE_LETTER_CONFIG = {
             src: "assets/photos/july/WhatsApp Image 2026-12-31 at 18.55.36.jpeg",
             filename: "WhatsApp Image 2026-12-31 at 18.55.36.jpeg",
             folder: "assets/photos/july/",
-            label: "July celebrations",
+            label: "",
             alt: "July memory photograph",
           },
         ],
@@ -310,21 +325,21 @@ window.LOVE_LETTER_CONFIG = {
             src: "assets/photos/august/WhatsApp Image 2026-12-31 at 19.05.07.jpeg",
             filename: "WhatsApp Image 2026-12-31 at 19.05.07.jpeg",
             folder: "assets/photos/august/",
-            label: "August memories",
+            label: "",
             alt: "August memory photograph 1",
           },
           {
             src: "assets/photos/august/WhatsApp Image 2026-12-31 at 19.07.40.jpeg",
             filename: "WhatsApp Image 2026-12-31 at 19.07.40.jpeg",
             folder: "assets/photos/august/",
-            label: "Onam moments",
+            label: "",
             alt: "August memory photograph 2",
           },
           {
             src: "assets/photos/august/WhatsApp Image 2026-12-31 at 19.09.16.jpeg",
             filename: "WhatsApp Image 2026-12-31 at 19.09.16.jpeg",
             folder: "assets/photos/august/",
-            label: "End of August",
+            label: "",
             alt: "August memory photograph 3",
           },
         ],
@@ -388,21 +403,21 @@ window.LOVE_LETTER_CONFIG = {
             src: "assets/photos/october/WhatsApp Image 2026-12-31 at 19.13.20.jpeg",
             filename: "WhatsApp Image 2026-12-31 at 19.13.20.jpeg",
             folder: "assets/photos/october/",
-            label: "Market City Mall · Oct 12",
+            label: "",
             alt: "October memory photograph 1",
           },
           {
             src: "assets/photos/october/WhatsApp Image 2026-12-31 at 19.16.05.jpeg",
             filename: "WhatsApp Image 2026-12-31 at 19.16.05.jpeg",
             folder: "assets/photos/october/",
-            label: "October moments",
+            label: "",
             alt: "October memory photograph 2",
           },
           {
             src: "assets/photos/october/WhatsApp Image 2026-12-31 at 19.18.55.jpeg",
             filename: "WhatsApp Image 2026-12-31 at 19.18.55.jpeg",
             folder: "assets/photos/october/",
-            label: "My October girl 🤍",
+            label: "",
             alt: "October memory photograph 3",
           },
         ],
@@ -438,7 +453,7 @@ window.LOVE_LETTER_CONFIG = {
             src: "assets/photos/november/nov-1.jpg",
             filename: "nov-1.jpg",
             folder: "assets/photos/november/",
-            label: "The white flower · Nov 7",
+            label: "",
             alt: "November white flower photograph",
           },
         ],
@@ -474,7 +489,7 @@ window.LOVE_LETTER_CONFIG = {
             src: "assets/photos/december/WhatsApp Image 2026-12-31 at 19.43.07.jpeg",
             filename: "WhatsApp Image 2026-12-31 at 19.43.07.jpeg",
             folder: "assets/photos/december/",
-            label: "December highlight ♡",
+            label: "",
             alt: "December memory photograph 1",
             featured: true,
           },
@@ -482,42 +497,42 @@ window.LOVE_LETTER_CONFIG = {
             src: "assets/photos/december/WhatsApp Image 2026-12-31 at 19.35.28.jpeg",
             filename: "WhatsApp Image 2026-12-31 at 19.35.28.jpeg",
             folder: "assets/photos/december/",
-            label: "Moment 02",
+            label: "",
             alt: "December memory photograph 2",
           },
           {
             src: "assets/photos/december/WhatsApp Image 2026-12-31 at 19.35.29.jpeg",
             filename: "WhatsApp Image 2026-12-31 at 19.35.29.jpeg",
             folder: "assets/photos/december/",
-            label: "Moment 03",
+            label: "",
             alt: "December memory photograph 3",
           },
           {
             src: "assets/photos/december/WhatsApp Image 2026-12-31 at 19.39.08.jpeg",
             filename: "WhatsApp Image 2026-12-31 at 19.39.08.jpeg",
             folder: "assets/photos/december/",
-            label: "Moment 04",
+            label: "",
             alt: "December memory photograph 4",
           },
           {
             src: "assets/photos/december/h.jpeg",
             filename: "h.jpeg",
             folder: "assets/photos/december/",
-            label: "Moment 05",
+            label: "",
             alt: "December memory photograph 5",
           },
           {
             src: "assets/photos/december/dec-6.jpg",
             filename: "dec-6.jpg",
             folder: "assets/photos/december/",
-            label: "Moment 06",
+            label: "",
             alt: "December memory photograph 6",
           },
           {
             src: "assets/photos/december/dec-7.jpg",
             filename: "dec-7.jpg",
             folder: "assets/photos/december/",
-            label: "Into 2027 ✨",
+            label: "",
             alt: "December memory photograph 7",
           },
         ],
@@ -749,7 +764,7 @@ window.LOVE_LETTER_CONFIG = {
   },
 
   // --------------------------------------------------------------------------
-  // 9. FINAL ENDING
+  // 9. FINAL ENDING & QUIET CLOSING SCREEN + HIDDEN SURPRISE
   // --------------------------------------------------------------------------
   ending: {
     personalMessage:
@@ -757,6 +772,20 @@ window.LOVE_LETTER_CONFIG = {
     headline: "Happy New Year, my favourite person. ♡",
     signoffPrefix: "With love,",
     signature: "Nafih Khan ♡",
+    oneLastThingLabel: "One Last Little Thing ♡",
     backToTopLabel: "Read from the beginning",
+  },
+
+  closingScreen: {
+    year: "2027",
+    line1: "Our story doesn't end here.",
+    line2: "This is only another beginning.",
+    backLabel: "Back to our letter",
+  },
+
+  secretSurprise: {
+    line1:
+      "If I could choose one person to share a thousand little moments with, and to love for a lifetime, I would still choose you.",
+    line2: "Always you, Fida. ♡",
   },
 };
