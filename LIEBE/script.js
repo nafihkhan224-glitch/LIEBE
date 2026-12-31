@@ -1315,10 +1315,12 @@
   }
 
   /* ------------------------------------------------------------------------
-     9. Optional Background Music Toggle (Never Autoplays)
+     9. Optional Ordered Music Playlist Player (Never Autoplays)
      ------------------------------------------------------------------------ */
   function initMusicToggle() {
     const toggle = $("music-toggle");
+    const prevBtn = $("music-prev");
+    const nextBtn = $("music-next");
     const widget = $("music-widget");
     const volSlider = $("music-volume");
     const audio = $("bg-audio");
@@ -1326,38 +1328,63 @@
     if (!toggle || !audio) return;
 
     const musicCfg = cfg.music || {};
-    const src = (musicCfg.src || "").trim();
+    const rawPlaylist = Array.isArray(musicCfg.playlist)
+      ? musicCfg.playlist.filter((t) => t && typeof t.src === "string" && t.src.trim())
+      : [];
+    const playlist =
+      rawPlaylist.length > 0
+        ? rawPlaylist
+        : musicCfg.src && musicCfg.src.trim()
+        ? [{ title: musicCfg.title || "Our Song", artist: "", src: musicCfg.src.trim() }]
+        : [];
+
     const playLabel = musicCfg.playLabel || "Play music";
     const pauseLabel = musicCfg.pauseLabel || "Pause music";
     const missingHint =
       musicCfg.missingHint ||
-      "Add your MP3 file at assets/music/background-music.mp3 to play music here.";
+      "Add MP3 files to assets/music/ and list them in music.playlist inside config.js.";
 
+    let trackIndex = 0;
     let targetVolume =
       typeof musicCfg.defaultVolume === "number" ? musicCfg.defaultVolume : 0.45;
     let isPlaying = false;
     let fadeTimer = null;
-    let hasError = false;
+    let consecutiveErrors = 0;
 
-    if (volSlider) {
-      volSlider.value = String(targetVolume);
-      volSlider.addEventListener("input", () => {
-        targetVolume = Math.max(0, Math.min(1, parseFloat(volSlider.value)));
-        if (fadeTimer) {
-          clearInterval(fadeTimer);
-          fadeTimer = null;
-        }
-        if (isPlaying) audio.volume = targetVolume;
-      });
+    function currentTrack() {
+      return playlist[trackIndex] || null;
     }
 
-    if (src) {
-      audio.src = src;
-      audio.volume = 0;
-      audio.addEventListener("error", () => {
-        hasError = true;
-        setPlayingUI(false);
-      });
+    function updateMediaSession() {
+      if (!("mediaSession" in navigator) || !currentTrack()) return;
+      const t = currentTrack();
+      try {
+        navigator.mediaSession.metadata = new MediaMetadata({
+          title: t.title || "Our Song",
+          artist: t.artist || "",
+          album: "Our Story, Still Unfolding",
+        });
+      } catch (_) {}
+    }
+
+    function formatTrackNotice(t) {
+      if (!t) return "";
+      return (t.title || "Song " + (trackIndex + 1)) +
+        (t.artist ? " — " + t.artist : "") +
+        " (" + (trackIndex + 1) + "/" + playlist.length + ")";
+    }
+
+    function loadTrack(index, shouldReload) {
+      if (!playlist.length) return;
+      trackIndex = (index + playlist.length) % playlist.length;
+      const t = currentTrack();
+      audio.src = t.src.trim();
+      if (shouldReload) audio.load();
+      updateMediaSession();
+      const titleText = isPlaying
+        ? "Now playing: " + formatTrackNotice(t)
+        : "Play: " + formatTrackNotice(t);
+      toggle.setAttribute("title", titleText);
     }
 
     function setPlayingUI(playing) {
@@ -1367,14 +1394,22 @@
       toggle.setAttribute("aria-pressed", String(playing));
       const text = playing ? pauseLabel : playLabel;
       toggle.setAttribute("aria-label", text);
-      toggle.setAttribute("title", text);
       if (label) label.textContent = text;
+      const t = currentTrack();
+      if (t) {
+        toggle.setAttribute(
+          "title",
+          (playing ? "Now playing: " : "Play: ") + formatTrackNotice(t)
+        );
+      } else {
+        toggle.setAttribute("title", text);
+      }
     }
 
     function fadeVolume(targetVol, onDone) {
       if (fadeTimer) clearInterval(fadeTimer);
       const startVol = audio.volume;
-      const steps = 20;
+      const steps = 16;
       let step = 0;
       fadeTimer = setInterval(() => {
         step++;
@@ -1388,37 +1423,147 @@
           fadeTimer = null;
           if (onDone) onDone();
         }
-      }, 45);
+      }, 35);
     }
 
-    toggle.addEventListener("click", () => {
-      if (!src || hasError) {
+    function playCurrent(announce) {
+      if (!playlist.length) {
         showToast(missingHint);
         return;
       }
-
-      if (!isPlaying) {
-        const playPromise = audio.play();
-        if (playPromise && typeof playPromise.then === "function") {
-          playPromise
-            .then(() => {
-              setPlayingUI(true);
-              fadeVolume(targetVolume);
-            })
-            .catch(() => {
-              showToast(missingHint);
-              setPlayingUI(false);
-            });
-        } else {
-          setPlayingUI(true);
-          fadeVolume(targetVolume);
-        }
+      const playPromise = audio.play();
+      if (playPromise && typeof playPromise.then === "function") {
+        playPromise
+          .then(() => {
+            consecutiveErrors = 0;
+            setPlayingUI(true);
+            fadeVolume(targetVolume);
+            if (announce) showToast("♪ " + formatTrackNotice(currentTrack()));
+          })
+          .catch(() => {
+            setPlayingUI(false);
+            showToast(missingHint);
+          });
       } else {
+        consecutiveErrors = 0;
+        setPlayingUI(true);
+        fadeVolume(targetVolume);
+        if (announce) showToast("♪ " + formatTrackNotice(currentTrack()));
+      }
+    }
+
+    function stepTrack(delta, announce) {
+      if (!playlist.length) {
+        showToast(missingHint);
+        return;
+      }
+      const wasPlaying = isPlaying || !audio.paused;
+      loadTrack(trackIndex + delta, true);
+      if (wasPlaying || announce) {
+        audio.volume = 0;
+        playCurrent(true);
+      } else {
+        showToast("♪ " + formatTrackNotice(currentTrack()));
+      }
+    }
+
+    if (volSlider) {
+      volSlider.value = String(targetVolume);
+      volSlider.addEventListener("input", () => {
+        targetVolume = Math.max(0, Math.min(1, parseFloat(volSlider.value)));
+        if (fadeTimer) {
+          clearInterval(fadeTimer);
+          fadeTimer = null;
+        }
+        if (isPlaying) audio.volume = targetVolume;
+      });
+    }
+
+    if (playlist.length <= 1) {
+      if (prevBtn) prevBtn.disabled = true;
+      if (nextBtn) nextBtn.disabled = true;
+    }
+
+    if (playlist.length > 0) {
+      audio.volume = 0;
+      loadTrack(0, false);
+    }
+
+    // Automatically advance to the next song, repeating from track 1 after the last song
+    audio.addEventListener("ended", () => {
+      consecutiveErrors = 0;
+      loadTrack(trackIndex + 1, true);
+      audio.volume = Math.min(targetVolume, 0.15);
+      playCurrent(true);
+    });
+
+    // Skip gracefully if a file fails to load (stops once all tracks have been tried)
+    audio.addEventListener("error", () => {
+      consecutiveErrors++;
+      if (playlist.length > 1 && consecutiveErrors < playlist.length) {
+        loadTrack(trackIndex + 1, true);
+        if (isPlaying) playCurrent(false);
+      } else {
+        setPlayingUI(false);
+        showToast(missingHint);
+      }
+    });
+
+    if (prevBtn) {
+      prevBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        stepTrack(-1, isPlaying);
+      });
+    }
+
+    if (nextBtn) {
+      nextBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        stepTrack(1, isPlaying);
+      });
+    }
+
+    toggle.addEventListener("click", () => {
+      if (!playlist.length) {
+        showToast(missingHint);
+        return;
+      }
+      if (!isPlaying && audio.paused) {
+        if (audio.ended) loadTrack(trackIndex + 1, true);
+        playCurrent(true);
+      } else {
+        if (fadeTimer) {
+          clearInterval(fadeTimer);
+          fadeTimer = null;
+        }
         fadeVolume(0, () => {
           audio.pause();
           setPlayingUI(false);
         });
       }
+    });
+
+    if ("mediaSession" in navigator) {
+      try {
+        navigator.mediaSession.setActionHandler("play", () => playCurrent(false));
+        navigator.mediaSession.setActionHandler("pause", () => {
+          audio.pause();
+          setPlayingUI(false);
+        });
+        navigator.mediaSession.setActionHandler("previoustrack", () => stepTrack(-1, true));
+        navigator.mediaSession.setActionHandler("nexttrack", () => stepTrack(1, true));
+      } catch (_) {}
+    }
+
+    // Small helper for automated QA inspection
+    window.__musicPlayerState = () => ({
+      count: playlist.length,
+      index: trackIndex,
+      src: audio.getAttribute("src"),
+      title: currentTrack() ? currentTrack().title : null,
+      playing: isPlaying,
+      paused: audio.paused,
+      volume: targetVolume,
     });
   }
 

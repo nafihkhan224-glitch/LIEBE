@@ -68,18 +68,38 @@
 
     <!-- Persistent optional background music control (never autoplays) -->
     <div id="music-widget" class="music-widget">
-      <label class="music-volume" id="music-volume-wrap" aria-label="Music volume">
-        <input
-          type="range"
-          id="music-volume"
-          class="music-volume__slider"
-          min="0"
-          max="1"
-          step="0.05"
-          value="0.45"
-          aria-label="Background music volume"
-        />
-      </label>
+      <div class="music-extras" id="music-extras">
+        <label class="music-volume" id="music-volume-wrap" aria-label="Music volume">
+          <input
+            type="range"
+            id="music-volume"
+            class="music-volume__slider"
+            min="0"
+            max="1"
+            step="0.05"
+            value="0.45"
+            aria-label="Background music volume"
+          />
+        </label>
+        <button
+          id="music-prev"
+          class="music-step"
+          type="button"
+          aria-label="Previous song"
+          title="Previous song"
+        >
+          ‹
+        </button>
+        <button
+          id="music-next"
+          class="music-step"
+          type="button"
+          aria-label="Next song"
+          title="Next song"
+        >
+          ›
+        </button>
+      </div>
       <button
         id="music-toggle"
         class="music-toggle"
@@ -110,8 +130,8 @@
       </button>
     </div>
 
-    <!-- Hidden audio element (single continuous track across all sections) -->
-    <audio id="bg-audio" loop preload="none" playsinline></audio>
+    <!-- Hidden audio element (playlist advances via JS `ended` event & loops back to track 1) -->
+    <audio id="bg-audio" preload="none" playsinline></audio>
 
     <!-- Subtle non-intrusive toast for optional notices -->
     <div

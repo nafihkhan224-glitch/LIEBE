@@ -715,16 +715,37 @@ window.LOVE_LETTER_CONFIG = {
   },
 
   // --------------------------------------------------------------------------
-  // 8. BACKGROUND MUSIC (OPTIONAL — NEVER AUTOPLAYS)
+  // 8. BACKGROUND MUSIC PLAYLIST (OPTIONAL — NEVER AUTOPLAYS)
   // --------------------------------------------------------------------------
-  // Place your audio file at: assets/music/background-music.mp3
+  // Plays tracks in exact order and repeats from the first after the last song.
+  // Add your 3rd and 4th MP3 files to "assets/music/" and uncomment their lines below.
   music: {
-    src: "assets/music/background-music.mp3",
-    title: "Our Song",
+    playlist: [
+      {
+        title: "Until I Found You",
+        artist: "Stephen Sanchez",
+        src: "assets/music/until-i-found-you.mp3",
+      },
+      {
+        title: "Can't Help Falling in Love",
+        artist: "Elvis Presley",
+        src: "assets/music/cant-help-falling-in-love.mp3",
+      },
+      // {
+      //   title: "Song 3 Title",
+      //   artist: "Artist",
+      //   src: "assets/music/your-third-song.mp3",
+      // },
+      // {
+      //   title: "Song 4 Title",
+      //   artist: "Artist",
+      //   src: "assets/music/your-fourth-song.mp3",
+      // },
+    ],
     defaultVolume: 0.45,
     playLabel: "Play music",
     pauseLabel: "Pause music",
-    missingHint: "Add your MP3 file at assets/music/background-music.mp3 to play music here.",
+    missingHint: "Add MP3 files to assets/music/ and list them in music.playlist inside config.js.",
   },
 
   // --------------------------------------------------------------------------

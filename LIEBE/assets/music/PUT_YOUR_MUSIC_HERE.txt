@@ -1,11 +1,13 @@
-Drop your romantic background music file into this folder as:
+Current connected playlist in `assets/music/` (configured in `config.js`):
 
-  background-music.mp3
+  1. until-i-found-you.mp3
+  2. cant-help-falling-in-love.mp3
 
-Supported formats: .mp3 (recommended for all mobile and desktop browsers), .m4a, or .ogg.
-(If you use a different filename, update `music.src` in `config.js` at the root folder.)
+To add your 3rd and 4th songs:
+  1. Drop the MP3 files into this `assets/music/` folder (use simple lowercase
+     filenames with hyphens instead of spaces, e.g. `song-3.mp3`).
+  2. Open `config.js` at the project root, find `music.playlist`, and uncomment
+     the 3rd and 4th track blocks with your filenames and titles.
 
-Note:
-  - Music never autoplays. It plays only after Fidha taps the music button.
-  - One single track plays continuously without restarting as she moves between sections.
-  - Use a personally owned or royalty-free audio file.
+The player advances automatically when each song ends and repeats from track 1
+after the last song. Music never autoplays.
