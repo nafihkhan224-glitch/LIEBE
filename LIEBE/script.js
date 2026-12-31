@@ -628,10 +628,11 @@
         : parseTargetTimestampIST(cfg.unlockAtISO);
 
     let unlocked = false;
+    let previewSkipped = false;
     let intervalId = null;
 
     function triggerUnlock() {
-      if (unlocked) return;
+      if (unlocked || previewSkipped) return;
       unlocked = true;
       if (intervalId) clearInterval(intervalId);
 
@@ -687,6 +688,56 @@
       updateDigit("cd-hours", hours);
       updateDigit("cd-minutes", minutes);
       updateDigit("cd-seconds", seconds);
+    }
+
+    const secretStar = $("secret-preview-star");
+    if (secretStar) {
+      secretStar.addEventListener("pointerdown", (e) => {
+        e.stopPropagation();
+      });
+      secretStar.addEventListener("mousedown", (e) => {
+        e.stopPropagation();
+      });
+      secretStar.addEventListener("click", (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        previewSkipped = true;
+        const mainExp = $("main-experience");
+        if (mainExp) mainExp.style.transition = "none";
+        root.setAttribute("data-app-state", "unlocked");
+        setMetaTheme("#FFF8F0");
+        if (gate) gate.style.display = "none";
+        if (midnightCanvasCtrl) {
+          midnightCanvasCtrl.stop();
+          midnightCanvasCtrl = null;
+        }
+        const scrapbook = $("scrapbook-2026");
+        if (scrapbook) {
+          const reveals = scrapbook.querySelectorAll(".reveal-on-scroll");
+          reveals.forEach((el) => {
+            el.style.transition = "none";
+            el.classList.add("is-visible");
+          });
+          void scrapbook.offsetHeight;
+          const targetY = scrapbook.getBoundingClientRect().top + window.scrollY;
+          window.scrollTo({ top: targetY, behavior: "instant" });
+          requestAnimationFrame(() => {
+            reveals.forEach((el) => {
+              el.style.transition = "";
+            });
+          });
+        }
+        updateSurfaceThemes();
+        refreshScrollObserver();
+        if (typeof window.__syncScrapbookHeight === "function") {
+          window.__syncScrapbookHeight();
+          setTimeout(window.__syncScrapbookHeight, 80);
+        }
+        requestAnimationFrame(() => {
+          if (mainExp) mainExp.style.transition = "";
+          updateSurfaceThemes();
+        });
+      });
     }
 
     tick();
@@ -1165,7 +1216,9 @@
           if (cursor) {
             cursor.classList.toggle("is-on-dark", isPointOverDarkSurface(mouseY));
             const target = e.target;
+            const isSecret = target && target.id === "secret-preview-star";
             const interactive =
+              !isSecret &&
               target &&
               typeof target.closest === "function" &&
               target.closest("a, button, [role='button'], .polaroid");
@@ -1203,6 +1256,7 @@
       window.addEventListener(
         "pointerdown",
         (e) => {
+          if (e.target && e.target.id === "secret-preview-star") return;
           const count = 4;
           for (let i = 0; i < count; i++) {
             setTimeout(() => {

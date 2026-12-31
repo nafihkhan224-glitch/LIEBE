@@ -620,6 +620,36 @@ html[data-app-state="locked"] .music-toggle,
   color: rgba(245, 214, 220, 0.62);
 }
 
+.secret-preview-star {
+  position: fixed;
+  top: max(4px, env(safe-area-inset-top));
+  right: max(4px, env(safe-area-inset-right));
+  z-index: 650;
+  width: 28px;
+  height: 28px;
+  padding: 4px 6px 0 0;
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-end;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  text-shadow: none;
+  color: rgba(122, 42, 56, 0.48);
+  font-family: Georgia, serif;
+  font-size: 9px;
+  line-height: 1;
+  cursor: default;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  outline: none;
+}
+
+.secret-preview-star:focus,
+.secret-preview-star:focus-visible {
+  outline: none;
+}
+
 /* Midnight Unlock Transition */
 .midnight-gate.is-unlocking .midnight-gate__dawn-veil {
   opacity: 1;
