@@ -21,7 +21,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;500;600&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Lora:ital,wght@0,400;0,500;1,400&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Caveat:wght@400;500;600&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Lora:ital,wght@0,400;0,500;1,400&display=swap"
       rel="stylesheet"
     />
 
@@ -68,6 +68,16 @@
 
     <!-- Persistent optional background music control (never autoplays) -->
     <div id="music-widget" class="music-widget">
+      <div
+        class="music-now-playing"
+        id="music-now-playing"
+        aria-live="polite"
+        aria-hidden="true"
+      >
+        <span class="music-now-playing__dot" aria-hidden="true">♪</span>
+        <span class="music-now-playing__text" id="music-now-playing-text"></span>
+      </div>
+      <div class="music-widget__row">
       <div class="music-extras" id="music-extras">
         <label class="music-volume" id="music-volume-wrap" aria-label="Music volume">
           <input
@@ -128,6 +138,7 @@
         </span>
         <span class="music-toggle__label" id="music-toggle-label">Play music</span>
       </button>
+      </div>
     </div>
 
     <!-- Hidden audio element (playlist advances via JS `ended` event & loops back to track 1) -->
@@ -503,43 +514,7 @@
       </div>
 
       <!-- ------------------------------------------------------------------
-           4. RELATIONSHIP REMINDERS
-           ------------------------------------------------------------------ -->
-      <section
-        id="reminders"
-        class="reminders-section"
-        aria-labelledby="reminders-heading"
-      >
-        <div class="section-header reveal-on-scroll">
-          <p class="section-eyebrow" id="reminders-eyebrow">Reflections for Us</p>
-          <h2 class="section-heading" id="reminders-heading">
-            Little Things I Hope We Never Forget ♡
-          </h2>
-          <div class="section-ornament" aria-hidden="true">
-            <span></span><i>♡</i><span></span>
-          </div>
-        </div>
-
-        <div class="reminders-grid" id="reminders-grid">
-          <!-- 6 delicate handwritten-note cards populated from config.js -->
-        </div>
-
-        <div class="reminders-transition reveal-on-scroll">
-          <p class="reminders-transition__text" id="reminders-transition-text">
-            2026 gave us memories. Now, let's open another chapter...
-          </p>
-          <button
-            type="button"
-            class="btn-primary reminders-transition__btn"
-            id="read-letter-btn"
-          >
-            Read My 2027 Letter ♡
-          </button>
-        </div>
-      </section>
-
-      <!-- ------------------------------------------------------------------
-           5. EXISTING 2027 LOVE LETTER & ENVELOPE EXPERIENCE (PRESERVED)
+           4. EXISTING 2027 LOVE LETTER & ENVELOPE EXPERIENCE (PRESERVED)
            ------------------------------------------------------------------ -->
       <section
         id="envelope-stage"
@@ -801,6 +776,59 @@
                 </p>
               </footer>
             </article>
+          </div>
+        </section>
+
+        <!-- ----------------------------------------------------------------
+             6. ISLAMIC CLOSING — QURANIC VERSE & PERSONAL DUA
+             ---------------------------------------------------------------- -->
+        <section
+          id="dua-section"
+          class="dua-section"
+          aria-labelledby="dua-reference"
+        >
+          <div class="dua-card reveal-on-scroll">
+            <div class="dua-card__frame" aria-hidden="true"></div>
+
+            <div class="dua-card__ornament" aria-hidden="true">
+              <span class="dua-card__rule"></span>
+              <svg viewBox="0 0 36 36" fill="none" class="dua-card__star">
+                <path
+                  d="M18 4l2.9 7.1 7.1 2.9-7.1 2.9L18 24l-2.9-7.1L8 14l7.1-2.9L18 4Z"
+                  stroke="currentColor"
+                  stroke-width="1"
+                  fill="rgba(197, 164, 109, 0.16)"
+                />
+                <circle cx="18" cy="14" r="1.4" fill="currentColor" />
+                <circle cx="7" cy="24" r="1" fill="currentColor" fill-opacity="0.55" />
+                <circle cx="29" cy="24" r="1" fill="currentColor" fill-opacity="0.55" />
+              </svg>
+              <span class="dua-card__rule"></span>
+            </div>
+
+            <p class="dua-card__eyebrow" id="dua-eyebrow">
+              A Prayer for Our Journey
+            </p>
+
+            <p class="dua-card__arabic" id="dua-arabic" dir="rtl" lang="ar">
+              وَمِنْ آيَاتِهِ أَنْ خَلَقَ لَكُم مِّنْ أَنْفُسِكُمْ أَزْوَاجًا لِّتَسْكُنُوا إِلَيْهَا وَجَعَلَ بَيْنَكُم مَّوَدَّةً وَرَحْمَةً
+            </p>
+
+            <p class="dua-card__reference" id="dua-reference">
+              Surah Ar-Rum (30:21)
+            </p>
+
+            <blockquote class="dua-card__translation" id="dua-translation">
+              “And among His signs is that He created for you spouses from among yourselves so that you may find tranquillity in them, and He placed between you affection and mercy.”
+            </blockquote>
+
+            <div class="dua-card__divider" aria-hidden="true">
+              <span></span><i>✦</i><span></span>
+            </div>
+
+            <div class="dua-card__body" id="dua-body">
+              <!-- Populated cleanly from config.js -->
+            </div>
           </div>
         </section>
 
@@ -1175,7 +1203,7 @@
         </p>
 
         <p class="surprise__signature" id="surprise-line-2">
-          Always you, Fida. ♡
+          Always you, Fidha. ♡
         </p>
 
         <div class="surprise__footer-stars" aria-hidden="true">

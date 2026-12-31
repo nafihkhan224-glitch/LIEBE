@@ -48,7 +48,7 @@ window.LOVE_LETTER_CONFIG = {
   // --------------------------------------------------------------------------
   newYearWelcome: {
     heading: "Hello, 2027 ✨",
-    dedication: "To my favourite person, Fida. ♡",
+    dedication: "To my favourite person, Fidha. ♡",
     paragraphs: [
       "Another year begins, and one of the sweetest things about it is having you in my life.",
       "I hope this year brings you happiness, beautiful opportunities, confidence in your dreams and countless reasons to smile.",
@@ -210,16 +210,16 @@ window.LOVE_LETTER_CONFIG = {
         ],
         photos: [
           {
-            src: "assets/photos/may/WhatsApp Image 2026-12-31 at 18.50.49.jpeg",
-            filename: "WhatsApp Image 2026-12-31 at 18.50.49.jpeg",
+            src: "assets/photos/may/h.jpeg",
+            filename: "h.jpeg",
             folder: "assets/photos/may/",
             label: "",
             alt: "May Instagram story memory",
             style: "story",
           },
           {
-            src: "assets/photos/may/WhatsApp Image 2026-12-31 at 18.48.51.jpeg",
-            filename: "WhatsApp Image 2026-12-31 at 18.48.51.jpeg",
+            src: "assets/photos/may/a.jpeg",
+            filename: "a.jpeg",
             folder: "assets/photos/may/",
             label: "",
             alt: "May memory photograph 2",
@@ -329,15 +329,15 @@ window.LOVE_LETTER_CONFIG = {
             alt: "August memory photograph 1",
           },
           {
-            src: "assets/photos/august/WhatsApp Image 2026-12-31 at 19.07.40.jpeg",
-            filename: "WhatsApp Image 2026-12-31 at 19.07.40.jpeg",
+            src: "assets/photos/august/WhatsApp Image 2026-12-31 at 19.09.16.jpeg",
+            filename: "WhatsApp Image 2026-12-31 at 19.09.16.jpeg",
             folder: "assets/photos/august/",
             label: "",
             alt: "August memory photograph 2",
           },
           {
-            src: "assets/photos/august/WhatsApp Image 2026-12-31 at 19.09.16.jpeg",
-            filename: "WhatsApp Image 2026-12-31 at 19.09.16.jpeg",
+            src: "assets/photos/august/WhatsApp Image 2026-12-31 at 23.18.49.jpeg",
+            filename: "WhatsApp Image 2026-12-31 at 23.18.49.jpeg",
             folder: "assets/photos/august/",
             label: "",
             alt: "August memory photograph 3",
@@ -450,8 +450,8 @@ window.LOVE_LETTER_CONFIG = {
         ],
         photos: [
           {
-            src: "assets/photos/november/nov-1.jpg",
-            filename: "nov-1.jpg",
+            src: "assets/photos/november/WhatsApp Image 2026-12-31 at 19.05.07.jpeg",
+            filename: "WhatsApp Image 2026-12-31 at 19.05.07.jpeg",
             folder: "assets/photos/november/",
             label: "",
             alt: "November white flower photograph",
@@ -461,7 +461,7 @@ window.LOVE_LETTER_CONFIG = {
           "Let's make our relationship a safe place where both of us can be ourselves, speak freely and feel appreciated.",
       },
 
-      // DECEMBER — 7 photos (special collage highlight!)
+      // DECEMBER — 8 photos (special collage highlight!)
       {
         id: "december",
         shortLabel: "Dec",
@@ -499,6 +499,7 @@ window.LOVE_LETTER_CONFIG = {
             folder: "assets/photos/december/",
             label: "",
             alt: "December memory photograph 2",
+            objectPosition: "center 56%",
           },
           {
             src: "assets/photos/december/WhatsApp Image 2026-12-31 at 19.35.29.jpeg",
@@ -522,18 +523,27 @@ window.LOVE_LETTER_CONFIG = {
             alt: "December memory photograph 5",
           },
           {
-            src: "assets/photos/december/dec-6.jpg",
-            filename: "dec-6.jpg",
+            src: "assets/photos/december/WhatsApp Image 2026-12-31 at 23.18.49.jpeg",
+            filename: "WhatsApp Image 2026-12-31 at 23.18.49.jpeg",
             folder: "assets/photos/december/",
             label: "",
             alt: "December memory photograph 6",
+            orientation: "landscape",
           },
           {
-            src: "assets/photos/december/dec-7.jpg",
-            filename: "dec-7.jpg",
+            src: "assets/photos/december/WhatsApp Image 2026-12-31 at 23.18.51.jpeg",
+            filename: "WhatsApp Image 2026-12-31 at 23.18.51.jpeg",
             folder: "assets/photos/december/",
             label: "",
             alt: "December memory photograph 7",
+          },
+          {
+            src: "assets/photos/december/WhatsApp Image 2026-12-31 at 23.19.25.jpeg",
+            filename: "WhatsApp Image 2026-12-31 at 23.19.25.jpeg",
+            folder: "assets/photos/december/",
+            label: "",
+            alt: "December memory photograph 8",
+            objectPosition: "center 48%",
           },
         ],
         reminder:
@@ -550,44 +560,25 @@ window.LOVE_LETTER_CONFIG = {
       ],
       closingLine:
         "Thank you for being one of the most beautiful parts of my 2026. ♡",
-      nextSectionLabel: "A few quiet reminders for us ↓",
+      nextSectionLabel: "Read My 2027 Letter ♡",
     },
   },
 
   // --------------------------------------------------------------------------
-  // 3. RELATIONSHIP REMINDERS SECTION
+  // 3. ISLAMIC CLOSING — QURANIC VERSE & PERSONAL DUA
   // --------------------------------------------------------------------------
-  reminders: {
-    eyebrow: "Reflections for Us",
-    heading: "Little Things I Hope We Never Forget ♡",
-    items: [
-      {
-        tone: "cream",
-        text: "Let's always communicate, even when something is difficult to explain.",
-      },
-      {
-        tone: "pink",
-        text: "Let's listen to understand, not just to reply.",
-      },
-      {
-        tone: "lavender",
-        text: "Let's respect each other's dreams, personal space and individual growth.",
-      },
-      {
-        tone: "yellow",
-        text: "Let's take care of ourselves so we can continue caring for each other.",
-      },
-      {
-        tone: "pink",
-        text: "Let's never allow small misunderstandings to become bigger than our love and respect.",
-      },
-      {
-        tone: "cream",
-        text: "Let's keep appreciating the little things, even when they become part of our everyday routine.",
-      },
+  dua: {
+    eyebrow: "A Prayer for Our Journey",
+    arabic:
+      "وَمِنْ آيَاتِهِ أَنْ خَلَقَ لَكُم مِّنْ أَنْفُسِكُمْ أَزْوَاجًا لِّتَسْكُنُوا إِلَيْهَا وَجَعَلَ بَيْنَكُم مَّوَدَّةً وَرَحْمَةً",
+    reference: "Surah Ar-Rum (30:21)",
+    translation:
+      "And among His signs is that He created for you spouses from among yourselves so that you may find tranquillity in them, and He placed between you affection and mercy.",
+    paragraphs: [
+      "May Allah bless our journey, guide our hearts, strengthen our understanding and fill our future with kindness, patience, faith and happiness.",
+      "May Allah make 2027 a beautiful new chapter for us, filled with blessings, meaningful opportunities and the goodness we pray for.",
+      "May He guide us towards a future built on love, respect, sincerity and His mercy. Ameen. ♡",
     ],
-    transitionText: "2026 gave us memories. Now, let's open another chapter...",
-    transitionButton: "Read My 2027 Letter ♡",
   },
 
   // --------------------------------------------------------------------------
@@ -733,7 +724,12 @@ window.LOVE_LETTER_CONFIG = {
   // 8. BACKGROUND MUSIC PLAYLIST (OPTIONAL — NEVER AUTOPLAYS)
   // --------------------------------------------------------------------------
   // Plays tracks in exact order and repeats from the first after the last song.
-  // Add your 3rd and 4th MP3 files to "assets/music/" and uncomment their lines below.
+  // Desired 5-song order:
+  //   1. Until I Found You – Stephen Sanchez   (ready)
+  //   2. Iktara – Wake Up Sid                  (add assets/music/iktara.mp3 & uncomment)
+  //   3. A Song From Fidha ♡                   (ready — original recording)
+  //   4. Can't Help Falling in Love – Elvis    (ready)
+  //   5. Hawayein – Jab Harry Met Sejal        (add assets/music/hawayein.mp3 & uncomment)
   music: {
     playlist: [
       {
@@ -741,26 +737,32 @@ window.LOVE_LETTER_CONFIG = {
         artist: "Stephen Sanchez",
         src: "assets/music/until-i-found-you.mp3",
       },
+      // {
+      //   title: "Iktara",
+      //   artist: "Wake Up Sid",
+      //   src: "assets/music/iktara.mp3",
+      // },
+      {
+        title: "A Song From Fidha ♡",
+        artist: "",
+        src: "assets/music/WhatsApp Audio 2026-12-31 at 23.25.33.ogg",
+        special: true,
+      },
       {
         title: "Can't Help Falling in Love",
         artist: "Elvis Presley",
         src: "assets/music/cant-help-falling-in-love.mp3",
       },
       // {
-      //   title: "Song 3 Title",
-      //   artist: "Artist",
-      //   src: "assets/music/your-third-song.mp3",
-      // },
-      // {
-      //   title: "Song 4 Title",
-      //   artist: "Artist",
-      //   src: "assets/music/your-fourth-song.mp3",
+      //   title: "Hawayein",
+      //   artist: "Jab Harry Met Sejal",
+      //   src: "assets/music/hawayein.mp3",
       // },
     ],
     defaultVolume: 0.45,
     playLabel: "Play music",
     pauseLabel: "Pause music",
-    missingHint: "Add MP3 files to assets/music/ and list them in music.playlist inside config.js.",
+    missingHint: "Add audio files to assets/music/ and list them in music.playlist inside config.js.",
   },
 
   // --------------------------------------------------------------------------
@@ -786,6 +788,6 @@ window.LOVE_LETTER_CONFIG = {
   secretSurprise: {
     line1:
       "If I could choose one person to share a thousand little moments with, and to love for a lifetime, I would still choose you.",
-    line2: "Always you, Fida. ♡",
+    line2: "Always you, Fidha. ♡",
   },
 };

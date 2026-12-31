@@ -3422,10 +3422,89 @@ html[data-envelope-state="opened"] .letter-journey {
   right: max(18px, env(safe-area-inset-right));
   bottom: max(18px, env(safe-area-inset-bottom));
   z-index: 820;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+  max-width: calc(100vw - 24px);
+}
+
+.music-widget__row {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  max-width: calc(100vw - 24px);
+  max-width: 100%;
+}
+
+.music-now-playing {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(112, 45, 67, 0.16);
+  background: rgba(255, 248, 240, 0.9);
+  color: var(--burgundy);
+  font-family: var(--font-display);
+  font-size: 0.86rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  max-width: min(260px, calc(100vw - 36px));
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 8px 20px -10px rgba(60, 39, 43, 0.24);
+  opacity: 0;
+  transform: translateY(6px);
+  pointer-events: none;
+  transition: opacity 0.3s ease, transform 0.3s var(--ease-silk), background-color 0.35s ease, border-color 0.35s ease, color 0.35s ease;
+}
+
+.music-widget.is-playing .music-now-playing.is-visible,
+.music-widget:hover .music-now-playing.is-visible,
+.music-widget:focus-within .music-now-playing.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.music-now-playing.is-special {
+  background: rgba(252, 232, 237, 0.95);
+  border-color: rgba(201, 130, 145, 0.55);
+  color: var(--burgundy-deep);
+}
+
+.music-now-playing__dot {
+  font-size: 0.82rem;
+  color: var(--dusty-rose);
+  flex-shrink: 0;
+}
+
+.music-now-playing__text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.music-widget.is-on-dark .music-now-playing {
+  background: rgba(23, 24, 46, 0.72);
+  border-color: rgba(245, 214, 220, 0.32);
+  color: var(--ivory);
+}
+
+.music-widget.is-on-dark .music-now-playing.is-special {
+  background: rgba(94, 34, 56, 0.86);
+  border-color: rgba(245, 214, 220, 0.52);
+  color: var(--ivory);
+}
+
+.music-widget.is-on-dark .music-now-playing__dot {
+  color: var(--blush);
+}
+
+.music-toggle.is-special {
+  border-color: rgba(201, 130, 145, 0.62);
+  box-shadow: 0 10px 26px -10px rgba(178, 88, 114, 0.42);
 }
 
 .music-widget .music-toggle {
@@ -3772,6 +3851,101 @@ html[data-envelope-state="opened"] .letter-journey {
   .month-photos--seven .month-photo:nth-child(7) {
     grid-column: span 1;
     max-width: none;
+  }
+}
+
+/* December special 8-photo scrapbook collage */
+.month-photos--eight {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: clamp(18px, 2.5vw, 24px) clamp(14px, 2vw, 20px);
+  align-items: center;
+}
+
+.month-photos--eight .month-photo--hero {
+  grid-column: 1 / span 6;
+  grid-row: 1 / span 2;
+  padding: 12px 12px 18px;
+  --mp-tilt: -0.9deg;
+}
+
+.month-photos--eight .month-photo--hero .month-photo__frame {
+  aspect-ratio: 4 / 4.2;
+}
+
+.month-photos--eight .month-photo:nth-child(2),
+.month-photos--eight .month-photo:nth-child(3),
+.month-photos--eight .month-photo:nth-child(4),
+.month-photos--eight .month-photo:nth-child(5) {
+  grid-column: span 3;
+}
+
+.month-photos--eight .month-photo:nth-child(2) {
+  --mp-tilt: 1.8deg;
+}
+
+.month-photos--eight .month-photo:nth-child(3) {
+  --mp-tilt: -1.4deg;
+}
+
+.month-photos--eight .month-photo:nth-child(4) {
+  --mp-tilt: 1.2deg;
+}
+
+.month-photos--eight .month-photo:nth-child(5) {
+  --mp-tilt: -1.9deg;
+}
+
+.month-photos--eight .month-photo:nth-child(6),
+.month-photos--eight .month-photo:nth-child(7),
+.month-photos--eight .month-photo:nth-child(8) {
+  grid-column: span 4;
+}
+
+.month-photos--eight .month-photo:nth-child(6) {
+  --mp-tilt: 1.1deg;
+}
+
+.month-photos--eight .month-photo:nth-child(7) {
+  --mp-tilt: -1.5deg;
+}
+
+.month-photos--eight .month-photo:nth-child(8) {
+  --mp-tilt: 1.4deg;
+}
+
+.month-photo--landscape .month-photo__frame {
+  aspect-ratio: 4 / 3;
+}
+
+@media (max-width: 780px) {
+  .month-photos--eight {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .month-photos--eight .month-photo--hero {
+    grid-column: 1 / -1;
+    grid-row: auto;
+    max-width: 320px;
+    width: 100%;
+    justify-self: center;
+  }
+
+  .month-photos--eight .month-photo:nth-child(2),
+  .month-photos--eight .month-photo:nth-child(3),
+  .month-photos--eight .month-photo:nth-child(4),
+  .month-photos--eight .month-photo:nth-child(5),
+  .month-photos--eight .month-photo:nth-child(7),
+  .month-photos--eight .month-photo:nth-child(8) {
+    grid-column: span 1;
+  }
+
+  .month-photos--eight .month-photo:nth-child(6) {
+    grid-column: 1 / -1;
+    max-width: 320px;
+    width: 100%;
+    justify-self: center;
   }
 }
 
@@ -4448,5 +4622,157 @@ html[data-envelope-state="opened"] .letter-journey {
   .sh-star,
   .surprise__bg {
     animation: none;
+  }
+}
+
+/* ==========================================================================
+   ISLAMIC CLOSING — QURANIC VERSE & PERSONAL DUA
+   ========================================================================== */
+.dua-section {
+  position: relative;
+  padding: clamp(56px, 9vw, 96px) 20px;
+  display: flex;
+  justify-content: center;
+}
+
+.dua-card {
+  position: relative;
+  width: 100%;
+  max-width: 740px;
+  padding: clamp(44px, 7vw, 68px) clamp(26px, 6vw, 62px);
+  border-radius: 18px;
+  background:
+    radial-gradient(circle at 50% 0%, rgba(212, 181, 124, 0.14) 0%, transparent 58%),
+    radial-gradient(circle at 50% 100%, rgba(245, 214, 220, 0.18) 0%, transparent 55%),
+    linear-gradient(180deg, #FFFDF8 0%, #FCF6EC 100%);
+  border: 1px solid rgba(184, 148, 86, 0.34);
+  box-shadow:
+    0 24px 60px -30px rgba(74, 53, 39, 0.22),
+    0 4px 18px -6px rgba(184, 148, 86, 0.14);
+  text-align: center;
+  overflow: hidden;
+}
+
+.dua-card__frame {
+  position: absolute;
+  inset: 12px;
+  border-radius: 12px;
+  border: 1px solid rgba(184, 148, 86, 0.2);
+  pointer-events: none;
+}
+
+.dua-card__ornament {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  margin-bottom: 18px;
+  color: #B48F52;
+}
+
+.dua-card__rule {
+  display: block;
+  width: 56px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(180, 143, 82, 0.55), transparent);
+}
+
+.dua-card__star {
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+}
+
+.dua-card__eyebrow {
+  margin: 0 0 22px;
+  font-family: var(--font-display);
+  font-size: 0.92rem;
+  font-weight: 500;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: #8F7040;
+}
+
+.dua-card__arabic {
+  margin: 0 auto 14px;
+  max-width: 600px;
+  font-family: "Amiri", "Traditional Arabic", "Scheherazade New", Georgia, serif;
+  font-size: clamp(1.52rem, 4.4vw, 2.2rem);
+  font-weight: 400;
+  line-height: 2.15;
+  color: #3B2B23;
+  direction: rtl;
+  text-align: center;
+  text-wrap: balance;
+}
+
+.dua-card__reference {
+  margin: 0 0 22px;
+  font-family: var(--font-display);
+  font-size: 0.98rem;
+  font-style: italic;
+  letter-spacing: 0.08em;
+  color: #9A7945;
+}
+
+.dua-card__translation {
+  margin: 0 auto;
+  max-width: 560px;
+  font-family: var(--font-display);
+  font-size: clamp(1.14rem, 2.8vw, 1.36rem);
+  font-style: italic;
+  line-height: 1.65;
+  color: #544137;
+}
+
+.dua-card__divider {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin: 30px auto 26px;
+  max-width: 220px;
+  color: #C29D5F;
+}
+
+.dua-card__divider span {
+  flex: 1;
+  height: 1px;
+  background: rgba(184, 148, 86, 0.35);
+}
+
+.dua-card__divider i {
+  font-style: normal;
+  font-size: 0.78rem;
+}
+
+.dua-card__body {
+  margin: 0 auto;
+  max-width: 540px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.dua-card__body p {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: clamp(0.95rem, 2.2vw, 1.04rem);
+  line-height: 1.88;
+  color: var(--ink);
+}
+
+@media (max-width: 480px) {
+  .dua-card {
+    padding: 38px 22px 42px;
+  }
+
+  .dua-card__frame {
+    inset: 9px;
+  }
+
+  .dua-card__arabic {
+    line-height: 2.05;
   }
 }

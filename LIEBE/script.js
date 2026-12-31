@@ -1351,6 +1351,8 @@
     const volSlider = $("music-volume");
     const audio = $("bg-audio");
     const label = $("music-toggle-label");
+    const nowPlaying = $("music-now-playing");
+    const nowPlayingText = $("music-now-playing-text");
     if (!toggle || !audio) return;
 
     const musicCfg = cfg.music || {};
@@ -1400,13 +1402,32 @@
         " (" + (trackIndex + 1) + "/" + playlist.length + ")";
     }
 
+    function updateTrackDecor(t) {
+      const special = Boolean(t && t.special);
+      toggle.classList.toggle("is-special", special);
+      if (widget) widget.classList.toggle("is-special", special);
+      if (nowPlaying && nowPlayingText) {
+        if (t && t.title) {
+          nowPlayingText.textContent = t.title;
+          nowPlaying.classList.toggle("is-special", special);
+          nowPlaying.classList.add("is-visible");
+          nowPlaying.setAttribute("aria-hidden", isPlaying ? "false" : "true");
+        } else {
+          nowPlayingText.textContent = "";
+          nowPlaying.classList.remove("is-visible", "is-special");
+          nowPlaying.setAttribute("aria-hidden", "true");
+        }
+      }
+    }
+
     function loadTrack(index, shouldReload) {
       if (!playlist.length) return;
       trackIndex = (index + playlist.length) % playlist.length;
       const t = currentTrack();
-      audio.src = t.src.trim();
+      audio.src = t.src.trim().replace(/ /g, "%20");
       if (shouldReload) audio.load();
       updateMediaSession();
+      updateTrackDecor(t);
       const titleText = isPlaying
         ? "Now playing: " + formatTrackNotice(t)
         : "Play: " + formatTrackNotice(t);
@@ -1422,6 +1443,7 @@
       toggle.setAttribute("aria-label", text);
       if (label) label.textContent = text;
       const t = currentTrack();
+      updateTrackDecor(t);
       if (t) {
         toggle.setAttribute(
           "title",
@@ -1587,6 +1609,7 @@
       index: trackIndex,
       src: audio.getAttribute("src"),
       title: currentTrack() ? currentTrack().title : null,
+      special: Boolean(currentTrack() && currentTrack().special),
       playing: isPlaying,
       paused: audio.paused,
       volume: targetVolume,
@@ -1828,6 +1851,7 @@
       fig.className = "month-photo";
       if (photo.style === "story") fig.classList.add("month-photo--story");
       if (photo.featured) fig.classList.add("month-photo--hero");
+      if (photo.orientation === "landscape") fig.classList.add("month-photo--landscape");
       fig.setAttribute("role", "button");
       fig.setAttribute("tabindex", "0");
       fig.setAttribute(
@@ -1881,6 +1905,9 @@
         img.className = "month-photo__img";
         img.src = photo.src.trim().replace(/ /g, "%20");
         img.alt = photo.alt || photo.label || "2026 memory photograph";
+        if (photo.objectPosition) {
+          img.style.objectPosition = photo.objectPosition;
+        }
         img.loading = "lazy";
         img.addEventListener("load", syncViewportHeight);
         img.addEventListener("error", addPlaceholder);
@@ -2058,6 +2085,7 @@
         if (monthPhotos.length === 1) photosWrap.classList.add("month-photos--one");
         if (monthPhotos.length === 3) photosWrap.classList.add("month-photos--three");
         if (monthPhotos.length === 7) photosWrap.classList.add("month-photos--seven");
+        if (monthPhotos.length === 8) photosWrap.classList.add("month-photos--eight");
 
         monthPhotos.forEach((p, pIdx) =>
           photosWrap.appendChild(
@@ -2141,10 +2169,28 @@
     fClose.className = "journal-final__closing";
     fClose.textContent = fp.closingLine || "";
     const fNext = document.createElement("a");
-    fNext.href = "#reminders";
+    fNext.href = "#envelope-stage";
     fNext.className = "btn-primary";
     fNext.style.textDecoration = "none";
-    fNext.textContent = fp.nextSectionLabel || "A few quiet reminders for us ↓";
+    fNext.textContent = fp.nextSectionLabel || "Read My 2027 Letter ♡";
+    fNext.addEventListener("click", (e) => {
+      e.preventDefault();
+      const stage = $("envelope-stage");
+      const env = $("main-envelope");
+      if (stage) {
+        stage.scrollIntoView({
+          behavior: prefersReducedMotion ? "auto" : "smooth",
+          block: "start",
+        });
+      }
+      if (env) {
+        setTimeout(() => {
+          env.classList.remove("is-spotlight");
+          void env.offsetWidth;
+          env.classList.add("is-spotlight");
+        }, 520);
+      }
+    });
     attachHeartBurst(fClose);
 
     fInner.appendChild(fEye);
@@ -2296,78 +2342,26 @@
   }
 
   /* ------------------------------------------------------------------------
-     9e. Relationship Reminders & Smooth Bridge to Existing 2027 Letter
+     9e. Islamic Closing — Quranic Verse & Personal Dua
      ------------------------------------------------------------------------ */
-  function initReminders() {
-    const rem = cfg.reminders;
-    const grid = $("reminders-grid");
-    if (!rem || !grid) return;
+  function initDuaSection() {
+    const dua = cfg.dua;
+    const body = $("dua-body");
+    if (!dua || !body) return;
 
-    setText("reminders-eyebrow", rem.eyebrow);
-    setText("reminders-heading", rem.heading);
-    setText("reminders-transition-text", rem.transitionText);
-    setText("read-letter-btn", rem.transitionButton);
-
-    grid.innerHTML = "";
-    const tilts = ["-1.4deg", "1.2deg", "-0.8deg", "1.5deg", "-1.1deg", "0.9deg"];
-    const tapes = ["-2deg", "2deg", "-1.5deg", "1.5deg", "-2.5deg", "2deg"];
-
-    (rem.items || []).forEach((item, idx) => {
-      const card = document.createElement("article");
-      card.className = "reminder-card reveal-on-scroll";
-      card.setAttribute("data-tone", item.tone || "cream");
-      card.style.setProperty("--r-tilt", tilts[idx % tilts.length]);
-      card.style.setProperty("--r-tape", tapes[idx % tapes.length]);
-      card.style.transitionDelay = Math.min(idx * 80, 320) + "ms";
-      card.setAttribute("tabindex", "0");
-
-      const num = document.createElement("span");
-      num.className = "reminder-card__num";
-      num.textContent = "0" + (idx + 1);
-
-      const text = document.createElement("p");
-      text.className = "reminder-card__text";
-      text.textContent = item.text;
-
-      const hrt = document.createElement("span");
-      hrt.className = "reminder-card__heart";
-      hrt.textContent = "♡";
-      hrt.setAttribute("aria-hidden", "true");
-
-      card.appendChild(num);
-      card.appendChild(text);
-      card.appendChild(hrt);
-      attachHeartBurst(card);
-      card.addEventListener("keydown", (e) => {
-        if (e.key === "Enter" || e.key === " ") {
-          e.preventDefault();
-          const r = card.getBoundingClientRect();
-          spawnNoteHearts(r.left + r.width / 2, r.top + r.height / 2, 5);
-        }
-      });
-      grid.appendChild(card);
-    });
-
-    const readBtn = $("read-letter-btn");
-    if (readBtn) {
-      readBtn.addEventListener("click", () => {
-        const stage = $("envelope-stage");
-        const env = $("main-envelope");
-        if (stage) {
-          stage.scrollIntoView({
-            behavior: prefersReducedMotion ? "auto" : "smooth",
-            block: "start",
-          });
-        }
-        if (env) {
-          setTimeout(() => {
-            env.classList.remove("is-spotlight");
-            void env.offsetWidth;
-            env.classList.add("is-spotlight");
-          }, 520);
-        }
-      });
+    setText("dua-eyebrow", dua.eyebrow);
+    setText("dua-arabic", dua.arabic);
+    setText("dua-reference", dua.reference);
+    if (dua.translation) {
+      setText("dua-translation", "“" + dua.translation + "”");
     }
+
+    body.innerHTML = "";
+    (dua.paragraphs || []).forEach((text) => {
+      const p = document.createElement("p");
+      p.textContent = text;
+      body.appendChild(p);
+    });
   }
 
   /* ------------------------------------------------------------------------
@@ -2686,7 +2680,7 @@
   hydrateContent();
   initNewYearWelcome();
   initScrapbook2026();
-  initReminders();
+  initDuaSection();
   initLightbox();
   initEnvelope();
   initClosingAndSurprise();
